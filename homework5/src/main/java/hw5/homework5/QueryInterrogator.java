@@ -1,11 +1,13 @@
 package hw5.homework5;
 
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
-import org.apache.lucene.analysis.core.KeywordAnalyzer;
 import org.apache.lucene.analysis.custom.CustomAnalyzer;
-import org.apache.lucene.analysis.it.ItalianAnalyzer;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
@@ -24,90 +26,70 @@ import org.apache.lucene.search.TopDocs;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
-import java.io.IOException;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.List;
-
-
 public class QueryInterrogator {
 
     private IndexReader reader;
     private IndexSearcher searcher;
     private Analyzer analyzer;
 
-    
     public QueryInterrogator(String directoryIndici) throws ParseException, IOException {
-      
-        Directory directory = FSDirectory.open(Paths.get(directoryIndici));		//fa una ricerca sugli indici della directory che è passata al costruttore come stringa
-        this.analyzer = //new KeywordAnalyzer();
-        		 CustomAnalyzer.builder()
-        	    .withTokenizer("pattern", 
-                        "pattern", "\"((?:[^\"\\\\]|\\\\.)*)\"", 
-                        "group", "1")
-        	    .addTokenFilter("lowercase")
-        	    .build();
-        		
+        /*
+         * Fa una ricerca sugli indici della directory che è passata al costruttore come
+         * stringa
+         */
+        Directory directory = FSDirectory.open(Paths.get(directoryIndici));
+        this.analyzer = // new KeywordAnalyzer();
+                CustomAnalyzer.builder()
+                        .withTokenizer("pattern",
+                                "pattern", "\"((?:[^\"\\\\]|\\\\.)*)\"",
+                                "group", "1")
+                        .addTokenFilter("lowercase")
+                        .build();
+
         this.reader = DirectoryReader.open(directory);
         this.searcher = new IndexSearcher(reader);
     }
 
-    // Stampa i risultati della ricerca
+    // Stampa i risultati della ricerca sulla riga di comando
     public void interrogate(String queryTestuale) throws Exception {
+        /*
+         * Chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi ogni
+         * token viene aggiunto alla query
+         */
+        BooleanQuery.Builder builder = new BooleanQuery.Builder();
+        List<String> elementiColonna = new ArrayList<>();
 
-    	/*//String queryModificata = modificaStringa(queryTestuale);
-    	QueryParser queryParser=new QueryParser("contenuto", this.analyzer);
-        Query query;
-        try {
-            query = queryParser.parse(queryTestuale);
-        } catch (ParseException | RuntimeException e) {
-            reader.close();
-            throw e;
-        }*/
-    	
-    	BooleanQuery.Builder builder = new BooleanQuery.Builder();
-    	
-    	List<String> elementiColonna = new ArrayList<>();		//chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi ogni token viene aggiunto alla query
         try (TokenStream ts = analyzer.tokenStream("contenuto", queryTestuale)) {
             CharTermAttribute termAtt = ts.addAttribute(CharTermAttribute.class);
-            ts.reset();                       // obbligatorio prima di incrementToken()
+            ts.reset(); // obbligatorio prima di incrementToken()
             while (ts.incrementToken()) {
-                //elementiColonna.add(termAtt.toString());
-            	TermQuery q = new TermQuery(new Term("contenuto", termAtt.toString()));
-            	builder.add(new BooleanClause(q,  BooleanClause.Occur.SHOULD));
+                // elementiColonna.add(termAtt.toString());
+                TermQuery q = new TermQuery(new Term("contenuto", termAtt.toString()));
+                builder.add(new BooleanClause(q, BooleanClause.Occur.SHOULD));
             }
-            ts.end();                         // obbligatorio dopo l'ultimo token
+            ts.end(); // obbligatorio dopo l'ultimo token
         }
-    	
-        Query query = builder.build();
-    	
-        
-        TopDocs hits = searcher.search(query, 5);
-        StoredFields storedFields = searcher.storedFields();
-        System.out.println("Query: "+query+"\n\n"
-        		+ "Numero di documenti trovati: " + hits.totalHits.value());
-        for (ScoreDoc scoreDoc : hits.scoreDocs) {
 
+        Query query = builder.build();
+        TopDocs hits = searcher.search(query, 10);
+        StoredFields storedFields = searcher.storedFields();
+        System.out.println(query + "\n\nNumero di documenti trovati: " + hits.totalHits.value());
+
+        for (ScoreDoc scoreDoc : hits.scoreDocs) {
             Document doc = storedFields.document(scoreDoc.doc);
 
             System.out.println("-------------------------");
             System.out.println("Colonna: ");
-            for(String s: doc.getValues("contenuto")) {
-            	System.out.println(s);
+            for (String s : doc.getValues("contenuto")) {
+                System.out.println(s);
             }
             System.out.println("Appartenente alla tabella: " + doc.get("id"));
             System.out.println("Punteggio: " + scoreDoc.score);
         }
     }
 
-    
-    
-    
-    
-    
-    
-    
-    // Rende la query dell'utente compatibile con Lucene, aggiungendo il prefisso del campo e gestendo le virgolette.
+    // Rende la query dell'utente compatibile con Lucene, aggiungendo il prefisso
+    // del campo e gestendo le virgolette.
     public String modificaStringa(String line) {
 
         if (line == null || line.trim().isEmpty()) {
@@ -128,7 +110,7 @@ public class QueryInterrogator {
             throw new IllegalArgumentException("Query senza termini.");
         }
 
-        if (keyword.equals("contenuto")||keyword.equals("nome")||keyword.equals("abstract")) {
+        if (keyword.equals("contenuto") || keyword.equals("nome") || keyword.equals("abstract")) {
             if (testo.length() > 1 && testo.startsWith("\"") && testo.endsWith("\"")) {
                 // contenuto "frase" -> phrase query
                 luceneQuery = keyword + testo;
@@ -147,26 +129,12 @@ public class QueryInterrogator {
     private static String perTermini(String campo, String testo) {
 
         StringBuilder sb = new StringBuilder();
-
         for (String t : testo.split("\\s+")) {
             sb.append(campo).append(":").append(QueryParser.escape(t)).append(" ");
         }
 
         return sb.toString().trim();
     }
-
-    // Recupera il nome del file dal documento Lucene
-    private String nomeFile(Document doc) {
-
-        /*if (campo.equals("nome")) {
-            return doc.get("nome");
-        }
-
-        String id = doc.get("id");
-        return Paths.get(id).getFileName().toString();*/
-    	return doc.get("nome");			//a prescindere da cosa hai chiesto ti restituisce il nome
-    }
-
 
     public void close() {
         try {
@@ -178,27 +146,7 @@ public class QueryInterrogator {
         }
     }
 
-    /*public List<String> cerca(int k) throws IOException {
-        List<String> risultati = new ArrayList<>();
-
-        if (k <= 0) {
-            return risultati;
-        }
-
-        TopDocs hits = searcher.search(query, k);
-        StoredFields storedFields = searcher.storedFields();
-
-        for (ScoreDoc scoreDoc : hits.scoreDocs) {
-            Document doc = storedFields.document(scoreDoc.doc);
-            risultati.add(nomeFile(doc));
-        }
-        return risultati;
-    }
-*/
-
-
-
-
+    /* Getter e Setter */
 
     public IndexReader getReader() {
         return reader;
@@ -216,12 +164,14 @@ public class QueryInterrogator {
         this.searcher = searcher;
     }
 
-    /*public QueryParser getQueryParser() {
-        return queryParser;
-    }
-
-    public void setQueryParser(QueryParser queryParser) {
-        this.queryParser = queryParser;
-    }*/
+    /*
+     * public QueryParser getQueryParser() {
+     * return queryParser;
+     * }
+     * 
+     * public void setQueryParser(QueryParser queryParser) {
+     * this.queryParser = queryParser;
+     * }
+     */
 
 }
