@@ -1,0 +1,3542 @@
+[
+  {
+    "_id": "c9dc91ff07c8875e89f5b15f",
+    "className": "com.example.model.Table",
+    "id": "table-0001",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Piatto</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Piatto"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Regione</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Regione"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Ingrediente principale</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Ingrediente principale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Portata</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Portata"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Cottura</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Cottura"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Carbonara\">Carbonara</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Carbonara"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Lazio</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Lazio"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Guanciale</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "Guanciale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Primo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "Primo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Bollitura</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Bollitura"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Pesto_alla_genovese\">Pesto alla genovese</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Pesto alla genovese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Liguria</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Liguria"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Basilico</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "Basilico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Condimento</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "Condimento"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>A crudo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "A crudo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Risotto_alla_milanese\">Risotto alla milanese</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Risotto alla milanese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Lombardia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Lombardia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Riso</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "Riso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Primo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "Primo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>In casseruola</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "In casseruola"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Ribollita\">Ribollita</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Ribollita"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Toscana</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Toscana"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Cavolo nero</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "Cavolo nero"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Primo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "Primo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Sobbollitura</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Sobbollitura"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Cannoli_siciliani\">Cannoli siciliani</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Cannoli siciliani"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Sicilia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Sicilia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Ricotta</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "Ricotta"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Dolce</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "Dolce"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Frittura</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "Frittura"
+      }
+    ],
+    "beginIndex": 1000,
+    "endIndex": 1999,
+    "referenceContext": "Cucina italiana",
+    "type": "wikitable",
+    "classe": "Cibo",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Cottura",
+      "Ingrediente principale",
+      "Piatto",
+      "Portata",
+      "Regione"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "6f3d493782bd43cc0a275c20",
+    "className": "com.example.model.Table",
+    "id": "table-0002",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Film</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Film"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Regista</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Regista"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Anno</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Anno"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Paese</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Paese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Genere</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Genere"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/La_dolce_vita\">La dolce vita</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "La dolce vita"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Federico Fellini</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Federico Fellini"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1960</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "1960"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "Italia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Drammatico</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Drammatico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Il_padrino\">Il padrino</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Il padrino"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Francis Ford Coppola</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Francis Ford Coppola"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1972</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "1972"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Stati Uniti</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "Stati Uniti"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Gangster</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "Gangster"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Pulp_Fiction\">Pulp Fiction</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Pulp Fiction"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Quentin Tarantino</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Quentin Tarantino"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1994</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "1994"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Stati Uniti</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "Stati Uniti"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Pulp</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "Pulp"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/La_vita_%C3%A8_bella\">La vita è bella</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "La vita è bella"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Roberto Benigni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Roberto Benigni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1997</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "1997"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "Italia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Commedia drammatica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Commedia drammatica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Parasite\">Parasite</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Parasite"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Bong Joon-ho</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Bong Joon-ho"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>2019</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "2019"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Corea del Sud</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "Corea del Sud"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Thriller</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "Thriller"
+      }
+    ],
+    "beginIndex": 2000,
+    "endIndex": 2999,
+    "referenceContext": "Film celebri",
+    "type": "wikitable",
+    "classe": "Cinema",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Anno",
+      "Film",
+      "Genere",
+      "Paese",
+      "Regista"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "4aba6e51612ca479417bfddd",
+    "className": "com.example.model.Table",
+    "id": "table-0003",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Atleta</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Atleta"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Disciplina</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Disciplina"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Nazione</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Nazione"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Anno di nascita</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Anno di nascita"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Sesso</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Sesso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Usain_Bolt\">Usain Bolt</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Usain Bolt"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Atletica leggera</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Atletica leggera"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Giamaica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "Giamaica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1986</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "1986"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>M</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "M"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Federica_Pellegrini\">Federica Pellegrini</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Federica Pellegrini"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Nuoto</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Nuoto"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "Italia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1988</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "1988"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>F</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "F"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Roger_Federer\">Roger Federer</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Roger Federer"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Tennis</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Tennis"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Svizzera</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "Svizzera"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1981</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "1981"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>M</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "M"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Michael_Phelps\">Michael Phelps</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Michael Phelps"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Nuoto</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Nuoto"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Stati Uniti</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "Stati Uniti"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1985</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "1985"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>M</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "M"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Valentino_Rossi\">Valentino Rossi</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Valentino Rossi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Motociclismo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Motociclismo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "Italia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1979</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "1979"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>M</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "M"
+      }
+    ],
+    "beginIndex": 3000,
+    "endIndex": 3999,
+    "referenceContext": "Sportivi famosi",
+    "type": "wikitable",
+    "classe": "Sport",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Anno di nascita",
+      "Atleta",
+      "Disciplina",
+      "Nazione",
+      "Sesso"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "9b883602808541bfa70389c3",
+    "className": "com.example.model.Table",
+    "id": "table-0004",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Stato</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Stato"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Capitale</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Capitale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Continente</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Continente"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Valuta</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Valuta"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Lingua ufficiale</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Lingua ufficiale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Giappone\">Giappone</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Giappone"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Tokyo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Tokyo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Asia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "Asia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Yen</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "Yen"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Giapponese</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Giapponese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Brasile\">Brasile</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Brasile"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Brasilia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Brasilia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>America del Sud</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "America del Sud"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Real</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "Real"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Portoghese</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "Portoghese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Egitto\">Egitto</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Egitto"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Il Cairo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Il Cairo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Africa</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "Africa"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Sterlina egiziana</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "Sterlina egiziana"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Arabo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "Arabo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Francia\">Francia</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Francia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Parigi</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Parigi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Europa</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "Europa"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Euro</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "Euro"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Francese</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Francese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Australia\">Australia</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Australia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Canberra</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Canberra"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Oceania</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "Oceania"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Dollaro australiano</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "Dollaro australiano"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Inglese</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "Inglese"
+      }
+    ],
+    "beginIndex": 4000,
+    "endIndex": 4999,
+    "referenceContext": "Stati del mondo",
+    "type": "wikitable",
+    "classe": "Geografia",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Capitale",
+      "Continente",
+      "Lingua ufficiale",
+      "Stato",
+      "Valuta"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "fcd143fdb9a3e28298ea96d2",
+    "className": "com.example.model.Table",
+    "id": "table-0005",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Compositore</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Compositore"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Nazionalità</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Nazionalità"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Anno di nascita</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Anno di nascita"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Anno di morte</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Anno di morte"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Opera celebre</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Opera celebre"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Johann_Sebastian_Bach\">Johann Sebastian Bach</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Johann Sebastian Bach"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Tedesca</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Tedesca"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1685</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "1685"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1750</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "1750"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Concerti brandeburghesi</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Concerti brandeburghesi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Wolfgang_Amadeus_Mozart\">Wolfgang Amadeus Mozart</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Wolfgang Amadeus Mozart"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Austriaca</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Austriaca"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1756</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "1756"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1791</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "1791"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Il flauto magico</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "Il flauto magico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Ludwig_van_Beethoven\">Ludwig van Beethoven</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Ludwig van Beethoven"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Tedesca</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Tedesca"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1770</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "1770"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1827</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "1827"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Nona sinfonia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "Nona sinfonia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Fryderyk_Chopin\">Fryderyk Chopin</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Fryderyk Chopin"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Polacca</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Polacca"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1810</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "1810"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1849</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "1849"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Notturni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Notturni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Giuseppe_Verdi\">Giuseppe Verdi</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Giuseppe Verdi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italiana</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Italiana"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1813</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "1813"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1901</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "1901"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>La traviata</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "La traviata"
+      }
+    ],
+    "beginIndex": 5000,
+    "endIndex": 5999,
+    "referenceContext": "Compositori di musica classica",
+    "type": "wikitable",
+    "classe": "Musica",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Anno di morte",
+      "Anno di nascita",
+      "Compositore",
+      "Nazionalità",
+      "Opera celebre"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "9e48e2c451e968c6eebb86de",
+    "className": "com.example.model.Table",
+    "id": "table-0006",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Titolo</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Titolo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Autore</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Autore"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Prima pubblicazione</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Prima pubblicazione"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Lingua originale</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Lingua originale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Genere</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Genere"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Don_Chisciotte_della_Mancia\">Don Chisciotte della Mancia</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Don Chisciotte della Mancia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Miguel de Cervantes</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Miguel de Cervantes"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1605</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "1605"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Spagnolo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "Spagnolo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Romanzo satirico</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Romanzo satirico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Orgoglio_e_pregiudizio\">Orgoglio e pregiudizio</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Orgoglio e pregiudizio"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Jane Austen</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Jane Austen"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1813</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "1813"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Inglese</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "Inglese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Romanzo sentimentale</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "Romanzo sentimentale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/I_promessi_sposi\">I promessi sposi</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "I promessi sposi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Alessandro Manzoni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Alessandro Manzoni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1827</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "1827"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italiano</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "Italiano"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Romanzo storico</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "Romanzo storico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/1984\">1984</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "1984"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>George Orwell</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "George Orwell"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1949</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "1949"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Inglese</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "Inglese"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Distopia</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Distopia"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Il_nome_della_rosa\">Il nome della rosa</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Il nome della rosa"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Umberto Eco</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Umberto Eco"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1980</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "1980"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Italiano</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "Italiano"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Giallo storico</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "Giallo storico"
+      }
+    ],
+    "beginIndex": 6000,
+    "endIndex": 6999,
+    "referenceContext": "Romanzi celebri",
+    "type": "wikitable",
+    "classe": "Letteratura",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Autore",
+      "Genere",
+      "Lingua originale",
+      "Prima pubblicazione",
+      "Titolo"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "e7ae5a0e900f0f062e2bd016",
+    "className": "com.example.model.Table",
+    "id": "table-0007",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Elemento</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Elemento"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Simbolo</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Simbolo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Numero atomico</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Numero atomico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Massa atomica</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Massa atomica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Categoria</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Categoria"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Idrogeno\">Idrogeno</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Idrogeno"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>H</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "H"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "1"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1,008</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "1,008"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Non metallo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Non metallo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Ossigeno\">Ossigeno</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Ossigeno"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>O</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "O"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>8</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "8"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>15,999</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "15,999"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Non metallo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "Non metallo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Sodio\">Sodio</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Sodio"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Na</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Na"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>11</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "11"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>22,990</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "22,990"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Metallo alcalino</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "Metallo alcalino"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Ferro\">Ferro</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Ferro"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Fe</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Fe"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>26</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "26"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>55,845</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "55,845"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Metallo di transizione</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Metallo di transizione"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Oro\">Oro</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Oro"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Au</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Au"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>79</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "79"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>196,97</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "196,97"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Metallo di transizione</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "Metallo di transizione"
+      }
+    ],
+    "beginIndex": 7000,
+    "endIndex": 7999,
+    "referenceContext": "Elementi chimici",
+    "type": "wikitable",
+    "classe": "Chimica",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Categoria",
+      "Elemento",
+      "Massa atomica",
+      "Numero atomico",
+      "Simbolo"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "d75ac6100562bd40982ad7fe",
+    "className": "com.example.model.Table",
+    "id": "table-0008",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Pianeta</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Pianeta"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Posizione dal Sole</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Posizione dal Sole"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Tipo</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Tipo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Diametro (km)</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Diametro (km)"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Periodo orbitale</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Periodo orbitale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Mercurio\">Mercurio</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Mercurio"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "1"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Roccioso</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "Roccioso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>4879</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "4879"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>88 giorni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "88 giorni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Venere\">Venere</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Venere"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>2</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "2"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Roccioso</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "Roccioso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>12104</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "12104"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>225 giorni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "225 giorni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Terra\">Terra</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Terra"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>3</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "3"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Roccioso</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "Roccioso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>12756</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "12756"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>365 giorni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "365 giorni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Marte\">Marte</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Marte"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>4</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "4"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Roccioso</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "Roccioso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>6792</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "6792"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>687 giorni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "687 giorni"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Giove\">Giove</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Giove"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>5</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "5"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Gigante gassoso</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "Gigante gassoso"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>142984</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "142984"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>11,9 anni</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "11,9 anni"
+      }
+    ],
+    "beginIndex": 8000,
+    "endIndex": 8999,
+    "referenceContext": "Pianeti del sistema solare",
+    "type": "wikitable",
+    "classe": "Astronomia",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Diametro (km)",
+      "Periodo orbitale",
+      "Pianeta",
+      "Posizione dal Sole",
+      "Tipo"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "4d13d98054827b24010aa037",
+    "className": "com.example.model.Table",
+    "id": "table-0009",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Animale</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Animale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Nome scientifico</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Nome scientifico"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Classe</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Classe"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Dieta</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Dieta"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Habitat</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Habitat"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Leone\">Leone</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "Leone"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Panthera leo</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Panthera leo"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Mammiferi</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "Mammiferi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Carnivora</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "Carnivora"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Savana</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": "Savana"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Panda_gigante\">Panda gigante</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Panda gigante"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Ailuropoda melanoleuca</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Ailuropoda melanoleuca"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Mammiferi</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "Mammiferi"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Prevalentemente erbivora</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "Prevalentemente erbivora"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Foreste di bambù</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": "Foreste di bambù"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Aquila_reale\">Aquila reale</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Aquila reale"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Aquila chrysaetos</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "Aquila chrysaetos"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Uccelli</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "Uccelli"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Carnivora</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "Carnivora"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Montagna</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": "Montagna"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Pinguino_imperatore\">Pinguino imperatore</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "Pinguino imperatore"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Aptenodytes forsteri</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Aptenodytes forsteri"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Uccelli</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "Uccelli"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Carnivora</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "Carnivora"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Antartide</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": "Antartide"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Tartaruga_verde\">Tartaruga verde</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Tartaruga verde"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Chelonia mydas</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Chelonia mydas"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Rettili</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "Rettili"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Prevalentemente erbivora</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "Prevalentemente erbivora"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Mari tropicali</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": "Mari tropicali"
+      }
+    ],
+    "beginIndex": 9000,
+    "endIndex": 9999,
+    "referenceContext": "Specie animali",
+    "type": "wikitable",
+    "classe": "Animali",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Animale",
+      "Classe",
+      "Dieta",
+      "Habitat",
+      "Nome scientifico"
+    ],
+    "keyColumn": 0
+  },
+  {
+    "_id": "bdf9173f62c404209ef01e25",
+    "className": "com.example.model.Table",
+    "id": "table-0010",
+    "cells": [
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Linguaggio</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 0
+        },
+        "cleanedText": "Linguaggio"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Ideatore</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 1
+        },
+        "cleanedText": "Ideatore"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Anno</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 2
+        },
+        "cleanedText": "Anno"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Tipizzazione</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 3
+        },
+        "cleanedText": "Tipizzazione"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<th>Estensione file</th>",
+        "isHeader": true,
+        "type": "",
+        "Coordinates": {
+          "row": 0,
+          "column": 4
+        },
+        "cleanedText": "Estensione file"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/C\">C</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 0
+        },
+        "cleanedText": "C"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Dennis Ritchie</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 1
+        },
+        "cleanedText": "Dennis Ritchie"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1972</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 2
+        },
+        "cleanedText": "1972"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Statica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 3
+        },
+        "cleanedText": "Statica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>.c</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 1,
+          "column": 4
+        },
+        "cleanedText": ".c"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Python\">Python</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 0
+        },
+        "cleanedText": "Python"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Guido van Rossum</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 1
+        },
+        "cleanedText": "Guido van Rossum"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1991</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 2
+        },
+        "cleanedText": "1991"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Dinamica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 3
+        },
+        "cleanedText": "Dinamica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>.py</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 2,
+          "column": 4
+        },
+        "cleanedText": ".py"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Java\">Java</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 0
+        },
+        "cleanedText": "Java"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>James Gosling</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 1
+        },
+        "cleanedText": "James Gosling"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1995</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 2
+        },
+        "cleanedText": "1995"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Statica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 3
+        },
+        "cleanedText": "Statica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>.java</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 3,
+          "column": 4
+        },
+        "cleanedText": ".java"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/JavaScript\">JavaScript</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 0
+        },
+        "cleanedText": "JavaScript"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Brendan Eich</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 1
+        },
+        "cleanedText": "Brendan Eich"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1995</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 2
+        },
+        "cleanedText": "1995"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Dinamica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 3
+        },
+        "cleanedText": "Dinamica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>.js</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 4,
+          "column": 4
+        },
+        "cleanedText": ".js"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td><a href=\"https://it.wikipedia.org/wiki/Ruby\">Ruby</a></td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 0
+        },
+        "cleanedText": "Ruby"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Yukihiro Matsumoto</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 1
+        },
+        "cleanedText": "Yukihiro Matsumoto"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>1995</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 2
+        },
+        "cleanedText": "1995"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>Dinamica</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 3
+        },
+        "cleanedText": "Dinamica"
+      },
+      {
+        "className": "com.example.model.Cell",
+        "innerHTML": "<td>.rb</td>",
+        "isHeader": false,
+        "type": "",
+        "Coordinates": {
+          "row": 5,
+          "column": 4
+        },
+        "cleanedText": ".rb"
+      }
+    ],
+    "beginIndex": 10000,
+    "endIndex": 10999,
+    "referenceContext": "Linguaggi di programmazione",
+    "type": "wikitable",
+    "classe": "Informatica",
+    "maxDimensions": {
+      "row": 5,
+      "column": 4
+    },
+    "headersCleaned": [
+      "Anno",
+      "Estensione file",
+      "Ideatore",
+      "Linguaggio",
+      "Tipizzazione"
+    ],
+    "keyColumn": 0
+  }
+]
