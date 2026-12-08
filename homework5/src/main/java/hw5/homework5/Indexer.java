@@ -6,6 +6,9 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -17,6 +20,7 @@ import org.apache.lucene.analysis.custom.CustomAnalyzer;
 import org.apache.lucene.analysis.it.ItalianAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
+import org.apache.lucene.document.StoredField;
 import org.apache.lucene.document.StringField;
 import org.apache.lucene.document.TextField;
 import org.apache.lucene.index.IndexWriter;
@@ -108,18 +112,89 @@ public class Indexer {
 
 
 	private void generaIndici(Map<Integer, List<String>> mappa, String idTabella) throws IOException {
-		for(Integer i:mappa.keySet()) {
-			List<String> lista = mappa.get(i);
-			Document d = new Document();		//crea un documento lucene
-			d.add(new StringField("id", idTabella, Field.Store.YES));
-			for(String s:lista) {
-				d.add(new TextField("contenuto", s, Field.Store.YES));
-			}
-    		writer.addDocument(d);	
-		}
-		writer.commit();
+    for (Integer i : mappa.keySet()) {
+        List<String> lista = mappa.get(i);
+        Document d = new Document();
+        d.add(new StringField("id", idTabella, Field.Store.YES));
+        d.add(new StoredField("colonna", i));
+        for (String s : lista) {
+            d.add(new TextField("contenuto", s, Field.Store.YES));
+        }
+        writer.addDocument(d);
+    }
+}
+public void close() throws IOException {
+    writer.close();
+    directory.close();
+}
 
-	}
+
+public void indexParquet(Connection connection) throws Exception {
+
+    String sql = """
+        SELECT
+            t._id."$oid" AS idTabella,
+            c.cleanedText,
+            c.isHeader,
+            c.Coordinates."column" AS colonna
+        FROM dataset AS t,
+        UNNEST(t.cells) AS u(c)
+        ORDER BY idTabella, colonna
+        """;
+
+    try (Statement stmt = connection.createStatement();
+	ResultSet rs = stmt.executeQuery(sql)) {
+
+        String idCorrente = null;
+
+        Map<Integer, List<String>> mappa = new HashMap<>();
+
+        while (rs.next()) {
+
+            String idTabella = rs.getString("idTabella");
+
+            if (idCorrente != null &&
+                !idCorrente.equals(idTabella)) {
+
+                generaIndici(mappa, idCorrente);
+                mappa.clear();
+            }
+
+            idCorrente = idTabella;
+
+            boolean isHeader = rs.getBoolean("isHeader");
+
+            if (isHeader) {
+                continue;
+            }
+
+            int colonna = rs.getInt("colonna");
+
+            String testo = rs.getString("cleanedText");
+
+            if (testo == null) {
+                testo = "";
+            }
+
+            mappa.computeIfAbsent(
+                colonna,
+                k -> new ArrayList<>()
+            ).add(testo);
+        }
+
+        // Ultima tabella
+        if (idCorrente != null) {
+            generaIndici(mappa, idCorrente);
+        }
+    }
+
+    writer.commit();
+}
+
+
+
+
+
 
 
 }
