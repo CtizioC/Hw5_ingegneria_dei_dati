@@ -3,7 +3,12 @@ package hw5.homework5;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
@@ -18,6 +23,7 @@ import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.BooleanClause;
 import org.apache.lucene.search.BooleanQuery;
+import org.apache.lucene.search.ConstantScoreQuery;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
@@ -27,6 +33,9 @@ import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
 public class QueryInterrogator {
+
+   
+ 
 
     private IndexReader reader;
     private IndexSearcher searcher;
@@ -47,9 +56,16 @@ public class QueryInterrogator {
                         .build();
 
         this.reader = DirectoryReader.open(directory);
+        System.out.println("Leggo indice da: " + Paths.get(directoryIndici).toAbsolutePath()
+        + " | numDocs=" + reader.numDocs());
         this.searcher = new IndexSearcher(reader);
     }
-
+    public static String csvEscape(String value) {
+        if (value == null) {
+            return "\"\"";
+        }
+        return "\"" + value.replace("\"", "\"\"") + "\"";
+    }
     // Stampa i risultati della ricerca sulla riga di comando
     public void interrogate(String queryTestuale) throws Exception {
         /*
@@ -173,5 +189,58 @@ public class QueryInterrogator {
      * this.queryParser = queryParser;
      * }
      */
+
+
+
+public record JoinableColumn(String tableId, int column, int overlap, double containment) {}
+
+private static final Pattern CELLA = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
+
+/** Estrae i valori tra virgolette dalla riga digitata dall'utente. */
+public List<String> parseQueryValues(String input) {
+    List<String> values = new ArrayList<>();
+    Matcher m = CELLA.matcher(input);
+    while (m.find()) {
+        values.add(m.group(1));
+    }
+    return values;
+}
+
+/** chiave normalizzata (come nell'indice) -> valore originale; deduplica e scarta i vuoti. */
+public Map<String, String> normalizza(List<String> values) {
+    Map<String, String> m = new LinkedHashMap<>();
+    for (String v : values) {
+        if (v == null || v.isBlank()) continue;
+        m.putIfAbsent(v.toLowerCase(Locale.ROOT), v);
+    }
+    return m;
+}
+
+/** Top-k colonne per overlap esatto con l'insieme di valori della query. */
+public List<JoinableColumn> searchJoinable(Map<String, String> queryKeys, int k) throws IOException {
+    // Lucene limita le clausole (default 1024): alziamo il limite se la query è più grande
+    IndexSearcher.setMaxClauseCount(Math.max(1024, queryKeys.size()));
+
+    BooleanQuery.Builder b = new BooleanQuery.Builder();
+    for (String key : queryKeys.keySet()) {
+        b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto", key))),
+              BooleanClause.Occur.SHOULD);
+    }
+
+    TopDocs hits = searcher.search(b.build(), k);
+    StoredFields sf = searcher.storedFields();
+
+    List<JoinableColumn> res = new ArrayList<>();
+    for (ScoreDoc sd : hits.scoreDocs) {
+        Document d = sf.document(sd.doc);
+        int overlap = Math.round(sd.score);   // somma di 1.0 per ogni termine in comune
+        res.add(new JoinableColumn(
+                d.get("id"),
+                d.getField("colonna").numericValue().intValue(),
+                overlap,
+                (double) overlap / queryKeys.size()));   // containment di Q in C
+    }
+    return res;
+}
 
 }
