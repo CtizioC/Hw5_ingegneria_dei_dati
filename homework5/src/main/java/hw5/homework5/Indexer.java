@@ -8,11 +8,14 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.core.KeywordAnalyzer;
@@ -47,11 +50,7 @@ public class Indexer {
 
 	public Indexer(String directoryIndici, Analyzer analyzer) throws IOException {
 		this.path = Paths.get(directoryIndici);						//riceve il path dal main
-		this.analyzer=//new KeywordAnalyzer(); 		//crea un analyzer (Keyword perchè voglio che non ci sia tokenizzazione)
-				 CustomAnalyzer.builder()
-			    .withTokenizer("keyword")
-			    .addTokenFilter("lowercase")
-			    .build();
+		this.analyzer=analyzer;
 		this.directory = FSDirectory.open(path);	//apre la directory del path (quindi quella in cui finiranno gli indici)
 		IndexWriterConfig config = new IndexWriterConfig(this.analyzer);	//devo passargli l'analyzer che voglio usare
 		//config.setCodec(new SimpleTextCodec());		//questa riga è per debug, per vedere gli indici in formato leggibile
@@ -130,67 +129,95 @@ public void close() throws IOException {
 
 
 
-public void indexParquet(Connection connection) throws Exception {
+/**
+     * Indicizza la vista/tabella DuckDB 'dataset' indipendentemente dal fatto che
+     * provenga dal dataset completo (schema con t.cells) o da quello preprocessato (schema con t.columns).
+     */
+    public void indexParquet(Connection connection) throws Exception {
+        String sql = buildUnifiedDatasetQuery(connection);
 
-    String sql = """
-        SELECT
-            t._id."$oid" AS idTabella,
-            c.cleanedText,
-            c.isHeader,
-            c.Coordinates."column" AS colonna
-        FROM dataset AS t,
-        UNNEST(t.cells) AS u(c)
-        ORDER BY idTabella, colonna
-        """;
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
 
-    try (Statement stmt = connection.createStatement();
-	ResultSet rs = stmt.executeQuery(sql)) {
+            String idCorrente = null;
+            Map<Integer, List<String>> mappa = new HashMap<>();
 
-        String idCorrente = null;
+            while (rs.next()) {
+                String idTabella = rs.getString("idTabella");
+                if (idTabella == null) {
+                    continue;
+                }
 
-        Map<Integer, List<String>> mappa = new HashMap<>();
+                if (idCorrente != null && !idCorrente.equals(idTabella)) {
+                    generaIndici(mappa, idCorrente);
+                    mappa.clear();
+                }
 
-        while (rs.next()) {
+                idCorrente = idTabella;
+                int colonna = rs.getInt("colonna");
+                String testo = rs.getString("testo");
 
-            String idTabella = rs.getString("idTabella");
+                if (testo == null || testo.trim().isEmpty()) {
+                    continue;
+                }
 
-            if (idCorrente != null &&
-                !idCorrente.equals(idTabella)) {
+                mappa.computeIfAbsent(colonna, k -> new ArrayList<>()).add(testo);
+            }
 
+            if (idCorrente != null) {
                 generaIndici(mappa, idCorrente);
-                mappa.clear();
             }
-
-            idCorrente = idTabella;
-
-            boolean isHeader = rs.getBoolean("isHeader");
-
-            if (isHeader) {
-                continue;
-            }
-
-            int colonna = rs.getInt("colonna");
-
-            String testo = rs.getString("cleanedText");
-
-            if (testo == null) {
-                testo = "";
-            }
-
-            mappa.computeIfAbsent(
-                colonna,
-                k -> new ArrayList<>()
-            ).add(testo);
         }
 
-        // Ultima tabella
-        if (idCorrente != null) {
-            generaIndici(mappa, idCorrente);
-        }
+        writer.commit();
     }
 
-    writer.commit();
-}
+
+
+
+	private String buildUnifiedDatasetQuery(Connection connection) throws SQLException {
+        Map<String, String> colTypes = new HashMap<>();
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery("DESCRIBE SELECT * FROM dataset")) {
+            while (rs.next()) {
+                colTypes.put(rs.getString("column_name"), rs.getString("column_type").toUpperCase());
+            }
+        }
+
+        String idExpr;
+        if (colTypes.containsKey("_id")) {
+            if (colTypes.get("_id").startsWith("STRUCT")) {
+                idExpr = "COALESCE(TRY_CAST(t._id.\"$oid\" AS VARCHAR), CAST(t._id AS VARCHAR))";
+            } else {
+                idExpr = "CAST(t._id AS VARCHAR)";
+            }
+        } else if (colTypes.containsKey("id")) {
+            idExpr = "CAST(t.id AS VARCHAR)";
+        } else {
+            throw new IllegalStateException("Nessuna colonna '_id' o 'id' trovata nella vista 'dataset'");
+        }
+
+        if (colTypes.containsKey("columns")) {
+            return String.format(
+                    "SELECT %s AS idTabella, col.col_idx AS colonna, tok AS testo " +
+                    "FROM dataset AS t, UNNEST(t.columns) AS u(col), UNNEST(col.tokens) AS v(tok) " +
+                    "WHERE tok IS NOT NULL AND trim(tok) <> '' " +
+                    "ORDER BY idTabella, colonna",
+                    idExpr);
+        }
+
+        if (colTypes.containsKey("cells")) {
+            return String.format(
+                    "SELECT %s AS idTabella, CAST(c.Coordinates.\"column\" AS INTEGER) AS colonna, c.cleanedText AS testo " +
+                    "FROM dataset AS t, UNNEST(t.cells) AS u(c) " +
+                    "WHERE COALESCE(c.isHeader, false) = false " +
+                    "  AND c.cleanedText IS NOT NULL AND trim(c.cleanedText) <> '' " +
+                    "ORDER BY idTabella, colonna",
+                    idExpr);
+        }
+
+        throw new IllegalStateException("Schema non riconosciuto per 'dataset': attese colonne 'cells' o 'columns'");
+    }
 
 
 
