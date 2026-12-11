@@ -40,13 +40,14 @@ public class QueryInterrogator {
     private IndexReader reader;
     private IndexSearcher searcher;
     private Analyzer analyzer;
+    private Directory directory;
 
     public QueryInterrogator(String directoryIndici) throws ParseException, IOException {
         /*
          * Fa una ricerca sugli indici della directory che è passata al costruttore come
          * stringa
          */
-        Directory directory = FSDirectory.open(Paths.get(directoryIndici));
+        this.directory = FSDirectory.open(Paths.get(directoryIndici));
         this.analyzer = // new KeywordAnalyzer();
                 CustomAnalyzer.builder()
                         .withTokenizer("pattern",
@@ -55,19 +56,27 @@ public class QueryInterrogator {
                         .addTokenFilter("lowercase")
                         .build();
 
-        this.reader = DirectoryReader.open(directory);
+        this.reader = DirectoryReader.open(this.directory);
         System.out.println("Leggo indice da: " + Paths.get(directoryIndici).toAbsolutePath()
         + " | numDocs=" + reader.numDocs());
         this.searcher = new IndexSearcher(reader);
     }
+
+
+
+
     public static String csvEscape(String value) {
         if (value == null) {
             return "\"\"";
         }
         return "\"" + value.replace("\"", "\"\"") + "\"";
     }
+
+
+
+
     // Stampa i risultati della ricerca sulla riga di comando
-    public void interrogate(String queryTestuale) throws Exception {
+    public Map<String, List<ScoreTable>> interrogate(String queryTestuale) throws Exception {
         /*
          * Chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi ogni
          * token viene aggiunto alla query
@@ -90,8 +99,27 @@ public class QueryInterrogator {
         TopDocs hits = searcher.search(query, 10);
         StoredFields storedFields = searcher.storedFields();
         System.out.println(query + "\n\nNumero di documenti trovati: " + hits.totalHits.value());
-
+        Map<String, List<ScoreTable>> risultati = new LinkedHashMap<>();
+        risultati.put(queryTestuale, new ArrayList<>());
         for (ScoreDoc scoreDoc : hits.scoreDocs) {
+            risultati.get(queryTestuale).add(getScore(storedFields, scoreDoc));
+           // getScore(storedFields, scoreDoc);
+           }
+         /*    Document doc = storedFields.document(scoreDoc.doc);
+
+            System.out.println("-------------------------");
+            System.out.println("Colonna: ");
+            for (String s : doc.getValues("contenuto")) {
+                System.out.println(s);
+            }
+            System.out.println("Appartenente alla tabella: " + doc.get("id"));
+            System.out.println("Punteggio: " + scoreDoc.score);
+        }*/
+        // return hits.totalHits.value();
+        return risultati;
+    }
+// Calcola il punteggio di una colonna rispetto alla query, stampando le informazioni della colonna e il punteggio
+    public ScoreTable getScore(StoredFields storedFields, ScoreDoc scoreDoc) throws IOException {
             Document doc = storedFields.document(scoreDoc.doc);
 
             System.out.println("-------------------------");
@@ -101,8 +129,18 @@ public class QueryInterrogator {
             }
             System.out.println("Appartenente alla tabella: " + doc.get("id"));
             System.out.println("Punteggio: " + scoreDoc.score);
-        }
+            ScoreTable scoreTable = new ScoreTable(doc.get("id"));
+            int column = doc.getField("colonna").numericValue().intValue();
+            scoreTable.getScorePerColumn().put(Integer.toString(column), scoreDoc.score);
+            return scoreTable;
     }
+
+
+
+
+
+
+
 
     // Rende la query dell'utente compatibile con Lucene, aggiungendo il prefisso
     // del campo e gestendo le virgolette.
@@ -141,6 +179,9 @@ public class QueryInterrogator {
         return luceneQuery;
     }
 
+
+
+
     // Trasforma "t1 t2" in "campo:t1 campo:t2" (termini opzionali)
     private static String perTermini(String campo, String testo) {
 
@@ -152,14 +193,31 @@ public class QueryInterrogator {
         return sb.toString().trim();
     }
 
+
+
+
     public void close() {
+        IOException closeError = null;
         try {
             if (reader != null) {
                 reader.close();
             }
         } catch (IOException e) {
-            e.printStackTrace();
+            closeError = e;
+        } finally {
+            reader = null;
         }
+        try {
+            if (directory != null) directory.close();
+        } catch (IOException e) {
+            if (closeError == null) closeError = e;
+            else closeError.addSuppressed(e);
+        } finally {
+            directory = null;
+        }
+        if (analyzer != null) analyzer.close();
+        analyzer = null;
+        if (closeError != null) throw new IllegalStateException("Errore durante la chiusura dell'indice Lucene", closeError);
     }
 
     /* Getter e Setter */
