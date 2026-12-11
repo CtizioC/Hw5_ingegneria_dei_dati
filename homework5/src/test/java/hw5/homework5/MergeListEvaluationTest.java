@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -18,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
@@ -29,15 +31,6 @@ import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.custom.CustomAnalyzer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
-import org.apache.lucene.document.Document;
-import org.apache.lucene.document.Field;
-import org.apache.lucene.document.StoredField;
-import org.apache.lucene.document.StringField;
-import org.apache.lucene.document.TextField;
-import org.apache.lucene.index.IndexWriter;
-import org.apache.lucene.index.IndexWriterConfig;
-import org.apache.lucene.store.Directory;
-import org.apache.lucene.store.FSDirectory;
 
 import hw5.homework5.QueryInterrogator.JoinableColumn;
 import junit.framework.Test;
@@ -54,13 +47,13 @@ public class MergeListEvaluationTest extends TestCase {
     // Dimensioni dei sottocampioni da valutare
     private static final int[] SAMPLE_SIZES = {100, 500, 1000, 5000, 10000};
 
-    // Valori di Top-k da valutare per ogni configurazione
+    // Valori di Top-k da valutare
     private static final int[] K_VALUES = {5, 10, 20};
 
-    // Parametri di generazione query
-    private static final int NUM_QUERIES = 30;
+    // 3 blocchi disgiunti da max 10.000 tabelle ciascuno (3 seed x 50 query = 150 query per cella)
+    private static final long[] RANDOM_SEEDS = {42L, 101L, 2026L};
+    private static final int NUM_QUERIES_PER_SEED = 50;
     private static final int MAX_QUERY_CELLS = 8;
-    private static final long RANDOM_SEED = 42L;
 
     public MergeListEvaluationTest(String testName) {
         super(testName);
@@ -74,20 +67,15 @@ public class MergeListEvaluationTest extends TestCase {
         TestRunner.run(suite());
     }
 
-    // Classi wrapper per evitare generici annidati
     private static final class QueryTerms extends LinkedHashMap<String, String> {
         private static final long serialVersionUID = 1L;
     }
 
-    private static final class TokenSet extends LinkedHashSet<String> {
+    private static final class StringSet extends LinkedHashSet<String> {
         private static final long serialVersionUID = 1L;
     }
 
-    private static final class RawCellList extends ArrayList<String> {
-        private static final long serialVersionUID = 1L;
-    }
-
-    private static final class ColumnRawMap extends LinkedHashMap<ColumnKey, RawCellList> {
+    private static final class ColumnValueMap extends LinkedHashMap<ColumnKey, StringSet> {
         private static final long serialVersionUID = 1L;
     }
 
@@ -105,6 +93,18 @@ public class MergeListEvaluationTest extends TestCase {
             }
             put(s, s);
             return s;
+        }
+    }
+
+    private static final class SharedKeyConfig {
+        final String fullExpr;
+        final String filtExpr;
+        final String description;
+
+        SharedKeyConfig(String fullExpr, String filtExpr, String description) {
+            this.fullExpr = fullExpr;
+            this.filtExpr = filtExpr;
+            this.description = description;
         }
     }
 
@@ -145,13 +145,13 @@ public class MergeListEvaluationTest extends TestCase {
         final int docId;
         final String tableId;
         final int column;
-        final List<String> rawValues;
+        final List<String> distinctRawValues;
 
-        RawColumnData(int docId, String tableId, int column, List<String> rawValues) {
+        RawColumnData(int docId, String tableId, int column, List<String> distinctRawValues) {
             this.docId = docId;
             this.tableId = tableId;
             this.column = column;
-            this.rawValues = rawValues;
+            this.distinctRawValues = distinctRawValues;
         }
     }
 
@@ -170,9 +170,13 @@ public class MergeListEvaluationTest extends TestCase {
     }
 
     private static final class RawQuerySample {
+        final String sourceTableId;
+        final int sourceColumn;
         final List<String> sampledRawValues;
 
-        RawQuerySample(List<String> sampledRawValues) {
+        RawQuerySample(String sourceTableId, int sourceColumn, List<String> sampledRawValues) {
+            this.sourceTableId = sourceTableId;
+            this.sourceColumn = sourceColumn;
             this.sampledRawValues = sampledRawValues;
         }
     }
@@ -193,7 +197,7 @@ public class MergeListEvaluationTest extends TestCase {
         }
     }
 
-    private static final class LuceneEvalAccumulator {
+    private static final class SeedRunMetrics {
         int queryCount = 0;
         double sumPrecisionAtK = 0.0;
         double sumRecallAtK = 0.0;
@@ -203,9 +207,15 @@ public class MergeListEvaluationTest extends TestCase {
         int totalReturnedDocs = 0;
         int exactLuceneScoreMatches = 0;
         long totalLatencyNanos = 0L;
+        int latencySamples = 0;
+
+        void addLatency(long latencyNanos) {
+            totalLatencyNanos += latencyNanos;
+            latencySamples++;
+        }
 
         void addQueryMetrics(double pAtK, double rAtK, double apAtK, double rr,
-                             int returnedDocs, int exactScoreMatches, double containmentMae, long latencyNanos) {
+                             int returnedDocs, int exactScoreMatches, double containmentMae) {
             queryCount++;
             sumPrecisionAtK += pAtK;
             sumRecallAtK += rAtK;
@@ -214,19 +224,60 @@ public class MergeListEvaluationTest extends TestCase {
             totalReturnedDocs += returnedDocs;
             exactLuceneScoreMatches += exactScoreMatches;
             sumContainmentMae += containmentMae;
-            totalLatencyNanos += latencyNanos;
         }
 
-        double avgPrecisionAtK() { return queryCount == 0 ? 0.0 : sumPrecisionAtK / queryCount; }
-        double avgRecallAtK() { return queryCount == 0 ? 0.0 : sumRecallAtK / queryCount; }
-        double avgMapAtK() { return queryCount == 0 ? 0.0 : sumMapAtK / queryCount; }
-        double avgMrr() { return queryCount == 0 ? 0.0 : sumMrr / queryCount; }
+        double avgPrecisionAtK() { return queryCount == 0 ? 1.0 : sumPrecisionAtK / queryCount; }
+        double avgRecallAtK() { return queryCount == 0 ? 1.0 : sumRecallAtK / queryCount; }
+        double avgMapAtK() { return queryCount == 0 ? 1.0 : sumMapAtK / queryCount; }
+        double avgMrr() { return queryCount == 0 ? 1.0 : sumMrr / queryCount; }
         double exactScoreRate() { return totalReturnedDocs == 0 ? 1.0 : (double) exactLuceneScoreMatches / totalReturnedDocs; }
         double avgContainmentMae() { return queryCount == 0 ? 0.0 : sumContainmentMae / queryCount; }
-        double avgLatencyMs() { return queryCount == 0 ? 0.0 : (totalLatencyNanos / 1_000_000.0) / queryCount; }
+        double avgLatencyMs() { return latencySamples == 0 ? 0.0 : (totalLatencyNanos / 1_000_000.0) / latencySamples; }
     }
 
-    public void testEvaluateMergeListAcrossAnalyzersAndK() throws Exception {
+    private static final class MultiSeedAggregator {
+        final List<Double> docFullList = new ArrayList<>();
+        final List<Double> docFiltList = new ArrayList<>();
+        final List<Double> pList = new ArrayList<>();
+        final List<Double> rList = new ArrayList<>();
+        final List<Double> mapList = new ArrayList<>();
+        final List<Double> mrrList = new ArrayList<>();
+        final List<Double> scoreMatchList = new ArrayList<>();
+        final List<Double> contMaeList = new ArrayList<>();
+        final List<Double> latFiltList = new ArrayList<>();
+
+        void addSeedRun(int docFull, int docFilt, SeedRunMetrics filtVsFullGt) {
+            docFullList.add((double) docFull);
+            docFiltList.add((double) docFilt);
+            pList.add(filtVsFullGt.avgPrecisionAtK());
+            rList.add(filtVsFullGt.avgRecallAtK());
+            mapList.add(filtVsFullGt.avgMapAtK());
+            mrrList.add(filtVsFullGt.avgMrr());
+            scoreMatchList.add(filtVsFullGt.exactScoreRate() * 100.0);
+            contMaeList.add(filtVsFullGt.avgContainmentMae());
+            latFiltList.add(filtVsFullGt.avgLatencyMs());
+        }
+
+        static double mean(List<Double> values) {
+            if (values.isEmpty()) return 0.0;
+            double sum = 0.0;
+            for (double v : values) sum += v;
+            return sum / values.size();
+        }
+
+        static double std(List<Double> values) {
+            if (values.size() <= 1) return 0.0;
+            double m = mean(values);
+            double sumSq = 0.0;
+            for (double v : values) {
+                double d = v - m;
+                sumSq += d * d;
+            }
+            return Math.sqrt(sumSq / (values.size() - 1));
+        }
+    }
+
+    public void testEvaluateRealIndexerAndFilteringImpact() throws Exception {
         if (!Files.exists(Paths.get(FULL_DATASET_PATH))) {
             System.out.println("Test saltato: dataset completo non trovato in " + FULL_DATASET_PATH);
             return;
@@ -236,148 +287,244 @@ public class MergeListEvaluationTest extends TestCase {
             return;
         }
 
-        Path tempDir = Files.createTempDirectory("mergelist_analyzers_eval_");
+        System.out.println("[1/4] Inizializzazione DuckDB e verifica chiave comune tra i due Parquet...");
+        System.out.flush();
+
+        Path tempDir = Files.createTempDirectory("mergelist_real_indexer_eval_");
         List<AnalyzerConfig> analyzers = buildIndexerAnalyzerConfigs();
-        List<String> summaryRows = new ArrayList<>();
+        Map<String, MultiSeedAggregator> aggregators = new LinkedHashMap<>();
+
+        int maxSampleSize = SAMPLE_SIZES[SAMPLE_SIZES.length - 1];
+        int totalPoolTarget = maxSampleSize * RANDOM_SEEDS.length;
 
         try (Connection conn = DriverManager.getConnection("jdbc:duckdb:");
              Statement stmt = conn.createStatement()) {
 
-            stmt.execute("SET memory_limit = '4GB'");
+            stmt.execute("SET memory_limit = '6GB'");
             stmt.execute("SET threads = 4");
             stmt.execute("SET preserve_insertion_order = false");
 
-            String fullIdExprT = resolveIdExpression(conn, FULL_DATASET_PATH, "t");
-            String filtIdExprF = resolveIdExpression(conn, FILTERED_DATASET_PATH, "f");
-            String filtIdExprT = resolveIdExpression(conn, FILTERED_DATASET_PATH, "t");
+            SharedKeyConfig sharedKey = resolveSharedKey(conn, FULL_DATASET_PATH, FILTERED_DATASET_PATH);
+            System.out.println("      Chiave di join selezionata: " + sharedKey.description);
+            System.out.flush();
 
-            for (int sampleSize : SAMPLE_SIZES) {
-                stmt.execute(String.format(
-                        "CREATE OR REPLACE TEMP TABLE sample_ids AS " +
-                        "SELECT %s AS resolved_id FROM read_parquet('%s') t " +
-                        "ORDER BY hash(%s, %d) LIMIT %d",
-                        fullIdExprT, escapeSql(FULL_DATASET_PATH),
-                        fullIdExprT, RANDOM_SEED, sampleSize));
+            long tScan = System.currentTimeMillis();
+            System.out.println("[2/4] Campionamento ID su colonna singola (" + totalPoolTarget + " tabelle)...");
+            System.out.flush();
 
-                long matchingIds = querySingleLong(conn, String.format(
-                        "SELECT count(*) FROM read_parquet('%s') f " +
-                        "SEMI JOIN sample_ids s ON %s = s.resolved_id",
-                        escapeSql(FILTERED_DATASET_PATH), filtIdExprF));
+            // 1. Legge SOLO la colonna ID dal Parquet (niente t.cells, niente SORT globale)
+            stmt.execute(String.format(
+                    "CREATE OR REPLACE TEMP TABLE master_pool_ids AS " +
+                    "SELECT DISTINCT resolved_id FROM (" +
+                    "  SELECT %s AS resolved_id FROM read_parquet('%s') t " +
+                    "  WHERE %s IS NOT NULL " +
+                    "  USING SAMPLE %d ROWS (reservoir, 42)" +
+                    ") LIMIT %d",
+                    sharedKey.fullExpr, escapeSql(FULL_DATASET_PATH),
+                    sharedKey.fullExpr, totalPoolTarget + 5000, totalPoolTarget));
 
-                String filtSampleIdsTable = "sample_ids";
-                if (matchingIds == 0) {
-                    filtSampleIdsTable = "filt_sample_ids";
-                    stmt.execute(String.format(
-                            "CREATE OR REPLACE TEMP TABLE %s AS " +
-                            "SELECT %s AS resolved_id FROM read_parquet('%s') t " +
-                            "ORDER BY hash(%s, %d) LIMIT %d",
-                            filtSampleIdsTable, filtIdExprT, escapeSql(FILTERED_DATASET_PATH),
-                            filtIdExprT, RANDOM_SEED, sampleSize));
-                }
+            long fullMatchedRows = querySingleLong(conn, String.format(
+                    "SELECT count(*) FROM read_parquet('%s') t SEMI JOIN master_pool_ids s ON %s = s.resolved_id",
+                    escapeSql(FULL_DATASET_PATH), sharedKey.fullExpr));
+            long filtMatchedRows = querySingleLong(conn, String.format(
+                    "SELECT count(*) FROM read_parquet('%s') t SEMI JOIN master_pool_ids s ON %s = s.resolved_id",
+                    escapeSql(FILTERED_DATASET_PATH), sharedKey.filtExpr));
 
-                StringPool rawPool = new StringPool();
-                List<RawColumnData> rawFullColumns = loadRawColumns(conn, FULL_DATASET_PATH, fullIdExprT, "sample_ids", rawPool);
-                List<RawColumnData> rawFiltColumns = loadPreprocessedColumns(conn, FILTERED_DATASET_PATH, filtIdExprT, filtSampleIdsTable, rawPool);
-                rawPool.clear();
+            System.out.println(String.format(
+                    "      ID campionati in %.1fs -> righe corrispondenti: Full=%d, Filt=%d",
+                    (System.currentTimeMillis() - tScan) / 1000.0, fullMatchedRows, filtMatchedRows));
+            System.out.flush();
 
-                assertFalse("Nessuna colonna caricata dal campione completo", rawFullColumns.isEmpty());
-                assertFalse("Nessuna colonna caricata dal campione filtrato", rawFiltColumns.isEmpty());
+            assertTrue("Nessun ID in comune tra full e preprocessed", filtMatchedRows > 0);
+            assertTrue(
+                    "La chiave '" + sharedKey.description + "' non è univoca in tables.parquet (" + fullMatchedRows + " righe per " + totalPoolTarget + " ID). " +
+                    "Esporta anche '_id' in tables_preprocessed.parquet per avere una chiave 1-a-1.",
+                    fullMatchedRows <= totalPoolTarget * 2L);
 
-                // Genera le query grezze per questo sottocampione (identiche per tutti gli Analyzer e per entrambi i dataset)
-                List<RawQuerySample> rawQueries = generateRawQueries(
-                        rawFullColumns, NUM_QUERIES, MAX_QUERY_CELLS, RANDOM_SEED + sampleSize);
-                assertFalse("Impossibile generare query valide dal campione", rawQueries.isEmpty());
+            // 2. Materializza solo le righe selezionate (leggendo i due Parquet una sola volta)
+            stmt.execute(String.format(
+                    "CREATE OR REPLACE TEMP TABLE master_full_tables AS " +
+                    "SELECT %s AS id, t.cells FROM read_parquet('%s') t " +
+                    "SEMI JOIN master_pool_ids s ON %s = s.resolved_id",
+                    sharedKey.fullExpr, escapeSql(FULL_DATASET_PATH), sharedKey.fullExpr));
 
-                for (int aIdx = 0; aIdx < analyzers.size(); aIdx++) {
-                    AnalyzerConfig cfg = analyzers.get(aIdx);
-                    StringPool tokenPool = new StringPool();
+            stmt.execute(String.format(
+                    "CREATE OR REPLACE TEMP TABLE master_filt_tables AS " +
+                    "SELECT %s AS id, t.columns FROM read_parquet('%s') t " +
+                    "SEMI JOIN master_pool_ids s ON %s = s.resolved_id",
+                    sharedKey.filtExpr, escapeSql(FILTERED_DATASET_PATH), sharedKey.filtExpr));
 
-                    List<AnalyzedColumnData> fullColumns = analyzeColumns(rawFullColumns, cfg.analyzer, tokenPool);
-                    List<AnalyzedColumnData> filtColumns = analyzeColumns(rawFiltColumns, cfg.analyzer, tokenPool);
-                    tokenPool.clear();
-
-                    List<QueryTerms> analyzedQueries = analyzeQueries(rawQueries, cfg.analyzer);
-                    assertFalse("Nessuna query valida dopo tokenizzazione con " + cfg.name, analyzedQueries.isEmpty());
-
-                    Path fullIndexDir = tempDir.resolve("idx_full_" + sampleSize + "_" + aIdx);
-                    Path filtIndexDir = tempDir.resolve("idx_filt_" + sampleSize + "_" + aIdx);
-
-                    // Costruisce gli indici Lucene usando lo stesso Analyzer passato al costruttore di Indexer
-                    indexColumnsToLucene(fullColumns, fullIndexDir, cfg.analyzer);
-                    indexColumnsToLucene(filtColumns, filtIndexDir, cfg.analyzer);
-
-                    QueryInterrogator fullInterrogator = new QueryInterrogator(fullIndexDir.toString());
-                    QueryInterrogator filtInterrogator = new QueryInterrogator(filtIndexDir.toString());
-
-                    try {
-                        for (int k : K_VALUES) {
-                            LuceneEvalAccumulator luceneFullVsGtFull = new LuceneEvalAccumulator();
-                            LuceneEvalAccumulator luceneFiltVsGtFilt = new LuceneEvalAccumulator();
-                            LuceneEvalAccumulator luceneFiltVsGtFull = new LuceneEvalAccumulator();
-
-                            for (QueryTerms queryKeys : analyzedQueries) {
-                                List<GroundTruthEntry> gtFull = computeLuceneEquivalentGroundTruth(fullColumns, queryKeys);
-                                List<GroundTruthEntry> gtFilt = computeLuceneEquivalentGroundTruth(filtColumns, queryKeys);
-
-                                long t0 = System.nanoTime();
-                                List<JoinableColumn> resFull = fullInterrogator.searchJoinable(queryKeys, k);
-                                long dtFull = System.nanoTime() - t0;
-
-                                long t1 = System.nanoTime();
-                                List<JoinableColumn> resFilt = filtInterrogator.searchJoinable(queryKeys, k);
-                                long dtFilt = System.nanoTime() - t1;
-
-                                evaluateLuceneTopDocs(resFull, gtFull, k, dtFull, luceneFullVsGtFull);
-                                evaluateLuceneTopDocs(resFilt, gtFilt, k, dtFilt, luceneFiltVsGtFilt);
-                                evaluateLuceneTopDocs(resFilt, gtFull, k, dtFilt, luceneFiltVsGtFull);
-                            }
-
-                            // Verifica coerenza esatta tra MergeList (Lucene) e Brute-Force a parità di dataset e Analyzer
-                            assertEquals(
-                                    "ScoreMatch non 100% su Full (sample=" + sampleSize + ", analyzer=" + cfg.name + ", k=" + k + ")",
-                                    1.0, luceneFullVsGtFull.exactScoreRate(), 1e-9);
-                            assertEquals(
-                                    "MAP@k non 1.0 su Full (sample=" + sampleSize + ", analyzer=" + cfg.name + ", k=" + k + ")",
-                                    1.0, luceneFullVsGtFull.avgMapAtK(), 1e-9);
-
-                            assertEquals(
-                                    "ScoreMatch non 100% su Filt (sample=" + sampleSize + ", analyzer=" + cfg.name + ", k=" + k + ")",
-                                    1.0, luceneFiltVsGtFilt.exactScoreRate(), 1e-9);
-                            assertEquals(
-                                    "MAP@k non 1.0 su Filt (sample=" + sampleSize + ", analyzer=" + cfg.name + ", k=" + k + ")",
-                                    1.0, luceneFiltVsGtFilt.avgMapAtK(), 1e-9);
-
-                            summaryRows.add(String.format(Locale.US,
-                                    "| %6d | %-16s | %2d | %7d | %7d | %6.4f | %6.4f | %6.4f | %6.4f | %9.2f%% | %7.4f | %6.3f ms | %6.3f ms |",
-                                    sampleSize,
-                                    cfg.name,
-                                    k,
-                                    fullColumns.size(),
-                                    filtColumns.size(),
-                                    luceneFiltVsGtFull.avgPrecisionAtK(),
-                                    luceneFiltVsGtFull.avgRecallAtK(),
-                                    luceneFiltVsGtFull.avgMapAtK(),
-                                    luceneFiltVsGtFull.avgMrr(),
-                                    luceneFiltVsGtFull.exactScoreRate() * 100.0,
-                                    luceneFiltVsGtFull.avgContainmentMae(),
-                                    luceneFullVsGtFull.avgLatencyMs(),
-                                    luceneFiltVsGtFull.avgLatencyMs()));
-                        }
-                    } finally {
-                        fullInterrogator.close();
-                        filtInterrogator.close();
-                        deleteDirectoryRecursively(fullIndexDir);
-                        deleteDirectoryRecursively(filtIndexDir);
-                        fullColumns = null;
-                        filtColumns = null;
+            List<String> allPoolIds = new ArrayList<>(totalPoolTarget);
+            try (ResultSet rs = stmt.executeQuery("SELECT DISTINCT id FROM master_full_tables")) {
+                while (rs.next()) {
+                    String id = rs.getString(1);
+                    if (id != null) {
+                        allPoolIds.add(id);
                     }
                 }
+            }
+            Collections.shuffle(allPoolIds, new Random(42L));
 
-                rawFullColumns = null;
-                rawFiltColumns = null;
-                stmt.execute("DROP TABLE IF EXISTS sample_ids");
-                stmt.execute("DROP TABLE IF EXISTS filt_sample_ids");
-                System.gc();
+            System.out.println(String.format(
+                    "[3/4] Pool estratto in %.1fs: %d tabelle Full, %d tabelle Filt. Avvio benchmark...",
+                    (System.currentTimeMillis() - tScan) / 1000.0, allPoolIds.size(), filtMatchedRows));
+            System.out.flush();
+
+            int seedBlockSize = allPoolIds.size() / RANDOM_SEEDS.length;
+            assertTrue("Pool insufficiente per dividere in " + RANDOM_SEEDS.length + " seed", seedBlockSize >= SAMPLE_SIZES[0]);
+
+            stmt.execute("CREATE OR REPLACE TEMP TABLE active_sample_ids (resolved_id VARCHAR)");
+
+            for (int sampleSize : SAMPLE_SIZES) {
+                for (int sIdx = 0; sIdx < RANDOM_SEEDS.length; sIdx++) {
+                    long seed = RANDOM_SEEDS[sIdx];
+                    int blockStart = sIdx * seedBlockSize;
+                    int takeCount = Math.min(sampleSize, seedBlockSize);
+                    List<String> currentIds = allPoolIds.subList(blockStart, blockStart + takeCount);
+
+                    stmt.execute("DELETE FROM active_sample_ids");
+                    try (PreparedStatement ps = conn.prepareStatement("INSERT INTO active_sample_ids VALUES (?)")) {
+                        for (String id : currentIds) {
+                            ps.setString(1, id);
+                            ps.addBatch();
+                        }
+                        ps.executeBatch();
+                    }
+
+                    stmt.execute(
+                            "CREATE OR REPLACE TEMP TABLE sampled_full_tables AS " +
+                            "SELECT t.id, t.cells FROM master_full_tables t " +
+                            "SEMI JOIN active_sample_ids s ON t.id = s.resolved_id");
+
+                    stmt.execute(
+                            "CREATE OR REPLACE TEMP TABLE sampled_filt_tables AS " +
+                            "SELECT t.id, t.columns FROM master_filt_tables t " +
+                            "SEMI JOIN active_sample_ids s ON t.id = s.resolved_id");
+
+                    StringPool rawPool = new StringPool();
+                    List<RawColumnData> rawFullColumns = loadRawColumnsFromTemp(conn, rawPool);
+                    List<RawColumnData> rawFiltColumns = loadPreprocessedColumnsFromTemp(conn, rawPool);
+                    rawPool.clear();
+
+                    assertFalse("Nessuna colonna caricata dal campione completo", rawFullColumns.isEmpty());
+                    assertFalse("Nessuna colonna caricata dal campione filtrato", rawFiltColumns.isEmpty());
+
+                    if (sIdx == 0 && sampleSize == SAMPLE_SIZES[0]) {
+                        verifyKeyAndRepresentationAlignment(rawFullColumns, rawFiltColumns);
+                    }
+
+                    System.out.println(String.format(
+                            "  -> Sample=%5d | Seed=%4d | DocFull=%6d | DocFilt=%6d",
+                            sampleSize, seed, rawFullColumns.size(), rawFiltColumns.size()));
+                    System.out.flush();
+
+                    List<RawQuerySample> rawQueries = generateRawQueries(
+                            rawFullColumns, NUM_QUERIES_PER_SEED, MAX_QUERY_CELLS, seed + sampleSize);
+                    assertFalse("Impossibile generare query valide dal campione", rawQueries.isEmpty());
+
+                    for (int aIdx = 0; aIdx < analyzers.size(); aIdx++) {
+                        AnalyzerConfig cfg = analyzers.get(aIdx);
+                        StringPool tokenPool = new StringPool();
+
+                        List<AnalyzedColumnData> fullColumns = analyzeColumnsSinglePass(rawFullColumns, cfg.analyzer, tokenPool);
+                        List<AnalyzedColumnData> filtColumns = analyzeColumnsSinglePass(rawFiltColumns, cfg.analyzer, tokenPool);
+                        tokenPool.clear();
+
+                        Path fullIndexDir = tempDir.resolve("idx_full_" + sampleSize + "_" + seed + "_" + aIdx);
+                        Path filtIndexDir = tempDir.resolve("idx_filt_" + sampleSize + "_" + seed + "_" + aIdx);
+
+                        stmt.execute("CREATE OR REPLACE TEMP VIEW dataset AS SELECT * FROM sampled_full_tables");
+                        Indexer fullIndexer = new Indexer(fullIndexDir.toString(), cfg.analyzer);
+                        try {
+                            fullIndexer.indexParquet(conn);
+                        } finally {
+                            fullIndexer.close();
+                        }
+
+                        stmt.execute("CREATE OR REPLACE TEMP VIEW dataset AS SELECT * FROM sampled_filt_tables");
+                        Indexer filtIndexer = new Indexer(filtIndexDir.toString(), cfg.analyzer);
+                        try {
+                            filtIndexer.indexParquet(conn);
+                        } finally {
+                            filtIndexer.close();
+                        }
+
+                        stmt.execute("DROP VIEW IF EXISTS dataset");
+
+                        QueryInterrogator fullInterrogator = new QueryInterrogator(fullIndexDir.toString());
+                        QueryInterrogator filtInterrogator = new QueryInterrogator(filtIndexDir.toString());
+
+                        try {
+                            List<QueryTerms> analyzedQueries = buildNormalizedAnalyzedQueries(
+                                    rawQueries, fullInterrogator, cfg.analyzer);
+
+                            for (int k : K_VALUES) {
+                                SeedRunMetrics fullVsFullGt = new SeedRunMetrics();
+                                SeedRunMetrics filtVsFiltGt = new SeedRunMetrics();
+                                SeedRunMetrics filtVsFullGt = new SeedRunMetrics();
+
+                                for (int qIdx = 0; qIdx < rawQueries.size(); qIdx++) {
+                                    RawQuerySample rq = rawQueries.get(qIdx);
+                                    QueryTerms queryKeys = analyzedQueries.get(qIdx);
+                                    if (queryKeys.isEmpty()) {
+                                        continue;
+                                    }
+
+                                    List<GroundTruthEntry> gtFull = computeLuceneEquivalentGroundTruth(
+                                            fullColumns, queryKeys, rq.sourceTableId, rq.sourceColumn);
+                                    List<GroundTruthEntry> gtFilt = computeLuceneEquivalentGroundTruth(
+                                            filtColumns, queryKeys, rq.sourceTableId, rq.sourceColumn);
+
+                                    long t0 = System.nanoTime();
+                                    List<JoinableColumn> rawResFull = fullInterrogator.searchJoinable(queryKeys, k + 1);
+                                    long dtFull = System.nanoTime() - t0;
+
+                                    long t1 = System.nanoTime();
+                                    List<JoinableColumn> rawResFilt = filtInterrogator.searchJoinable(queryKeys, k + 1);
+                                    long dtFilt = System.nanoTime() - t1;
+
+                                    List<JoinableColumn> resFull = excludeSourceColumn(rawResFull, rq.sourceTableId, rq.sourceColumn, k);
+                                    List<JoinableColumn> resFilt = excludeSourceColumn(rawResFilt, rq.sourceTableId, rq.sourceColumn, k);
+
+                                    evaluateLuceneTopDocs(resFull, gtFull, k, dtFull, fullVsFullGt);
+                                    evaluateLuceneTopDocs(resFilt, gtFilt, k, dtFilt, filtVsFiltGt);
+                                    evaluateLuceneTopDocs(resFilt, gtFull, k, dtFilt, filtVsFullGt);
+                                }
+
+                                assertEquals(
+                                        "ScoreMatch non 100% su Full (sample=" + sampleSize + ", seed=" + seed + ", analyzer=" + cfg.name + ", k=" + k + ")",
+                                        1.0, fullVsFullGt.exactScoreRate(), 1e-9);
+                                assertEquals(
+                                        "MAP@k non 1.0 su Full (sample=" + sampleSize + ", seed=" + seed + ", analyzer=" + cfg.name + ", k=" + k + ")",
+                                        1.0, fullVsFullGt.avgMapAtK(), 1e-9);
+
+                                assertEquals(
+                                        "ScoreMatch non 100% su Filt (sample=" + sampleSize + ", seed=" + seed + ", analyzer=" + cfg.name + ", k=" + k + ")",
+                                        1.0, filtVsFiltGt.exactScoreRate(), 1e-9);
+                                assertEquals(
+                                        "MAP@k non 1.0 su Filt (sample=" + sampleSize + ", seed=" + seed + ", analyzer=" + cfg.name + ", k=" + k + ")",
+                                        1.0, filtVsFiltGt.avgMapAtK(), 1e-9);
+
+                                String key = sampleSize + "|" + cfg.name + "|" + k;
+                                MultiSeedAggregator agg = aggregators.computeIfAbsent(key, x -> new MultiSeedAggregator());
+                                agg.addSeedRun(fullColumns.size(), filtColumns.size(), filtVsFullGt);
+                            }
+                        } finally {
+                            fullInterrogator.close();
+                            filtInterrogator.close();
+                            deleteDirectoryRecursively(fullIndexDir);
+                            deleteDirectoryRecursively(filtIndexDir);
+                            fullColumns = null;
+                            filtColumns = null;
+                        }
+                    }
+
+                    rawFullColumns = null;
+                    rawFiltColumns = null;
+                    stmt.execute("DROP TABLE IF EXISTS sampled_full_tables");
+                    stmt.execute("DROP TABLE IF EXISTS sampled_filt_tables");
+                    System.gc();
+                }
             }
         } finally {
             for (AnalyzerConfig cfg : analyzers) {
@@ -386,82 +533,175 @@ public class MergeListEvaluationTest extends TestCase {
             deleteDirectoryRecursively(tempDir);
         }
 
-        System.out.println("\n======================================== REPORT VALUTAZIONE ANALYZER & TOP-K ========================================");
-        System.out.println("| Sample | Analyzer         |  k | DocFull | DocFilt | P@k    | R@k    | MAP@k  | MRR    | ScoreMatch | ContMAE | LatFull   | LatFilt   |");
-        System.out.println("|--------|------------------|----|---------|---------|--------|--------|--------|--------|------------|---------|-----------|-----------|");
-        for (String row : summaryRows) {
-            System.out.println(row);
+        System.out.println("\n[4/4] ==================== ACCORDO INDICE FILTRATO vs GT COMPLETA (NO SELF-MATCH, " + RANDOM_SEEDS.length + " SEED x " + NUM_QUERIES_PER_SEED + " QUERY) ====================");
+        System.out.println("| Sample | Analyzer         |  k | DocFull | DocFilt | P@k (mean±std)  | R@k (mean±std)  | MAP@k (mean±std)| MRR (mean±std)  | ScoreMatch | ContMAE | LatFilt   |");
+        System.out.println("|--------|------------------|----|---------|---------|-----------------|-----------------|-----------------|-----------------|------------|---------|-----------|");
+        for (Map.Entry<String, MultiSeedAggregator> entry : aggregators.entrySet()) {
+            String[] parts = entry.getKey().split("\\|");
+            int sampleSize = Integer.parseInt(parts[0]);
+            String analyzerName = parts[1];
+            int k = Integer.parseInt(parts[2]);
+            MultiSeedAggregator agg = entry.getValue();
+
+            System.out.println(String.format(Locale.US,
+                    "| %6d | %-16s | %2d | %7.0f | %7.0f | %6.3f ± %6.3f | %6.3f ± %6.3f | %6.3f ± %6.3f | %6.3f ± %6.3f | %9.2f%% | %7.4f | %6.3f ms |",
+                    sampleSize,
+                    analyzerName,
+                    k,
+                    MultiSeedAggregator.mean(agg.docFullList),
+                    MultiSeedAggregator.mean(agg.docFiltList),
+                    MultiSeedAggregator.mean(agg.pList), MultiSeedAggregator.std(agg.pList),
+                    MultiSeedAggregator.mean(agg.rList), MultiSeedAggregator.std(agg.rList),
+                    MultiSeedAggregator.mean(agg.mapList), MultiSeedAggregator.std(agg.mapList),
+                    MultiSeedAggregator.mean(agg.mrrList), MultiSeedAggregator.std(agg.mrrList),
+                    MultiSeedAggregator.mean(agg.scoreMatchList),
+                    MultiSeedAggregator.mean(agg.contMaeList),
+                    MultiSeedAggregator.mean(agg.latFiltList)));
         }
-        System.out.println("=======================================================================================================================\n");
+        System.out.println("=========================================================================================================================================================\n");
+        System.out.flush();
     }
 
-    /**
-     * Definisce gli Analyzer passabili ai diversi costruttori di Indexer.
-     */
+    private SharedKeyConfig resolveSharedKey(
+            Connection conn, String fullPath, String filtPath) throws SQLException {
+        Map<String, String> fullCols = describeParquet(conn, fullPath);
+        Map<String, String> filtCols = describeParquet(conn, filtPath);
+
+        if (fullCols.containsKey("_id") && filtCols.containsKey("_id")) {
+            String fExpr = buildColumnExpr("t", "_id", fullCols.get("_id"));
+            String pExpr = buildColumnExpr("t", "_id", filtCols.get("_id"));
+            return new SharedKeyConfig(fExpr, pExpr, "_id (presente in entrambi)");
+        }
+        if (fullCols.containsKey("id") && filtCols.containsKey("id")) {
+            String fExpr = buildColumnExpr("t", "id", fullCols.get("id"));
+            String pExpr = buildColumnExpr("t", "id", filtCols.get("id"));
+            return new SharedKeyConfig(fExpr, pExpr, "id (presente in entrambi)");
+        }
+        throw new IllegalStateException(
+                "Nessuna colonna ID in comune tra i due Parquet. Full=" + fullCols.keySet() + ", Filt=" + filtCols.keySet());
+    }
+
+    private Map<String, String> describeParquet(Connection conn, String parquetPath) throws SQLException {
+        Map<String, String> cols = new HashMap<>();
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(
+                     "DESCRIBE SELECT * FROM read_parquet('" + escapeSql(parquetPath) + "')")) {
+            while (rs.next()) {
+                cols.put(rs.getString("column_name"), rs.getString("column_type").toUpperCase(Locale.ROOT));
+            }
+        }
+        return cols;
+    }
+
+    private String buildColumnExpr(String alias, String colName, String colType) {
+        String prefix = (alias == null || alias.isEmpty()) ? "" : alias + ".";
+        if (colType != null && colType.startsWith("STRUCT")) {
+            return "COALESCE(TRY_CAST(" + prefix + colName + ".\"$oid\" AS VARCHAR), CAST(" + prefix + colName + " AS VARCHAR))";
+        }
+        return "CAST(" + prefix + colName + " AS VARCHAR)";
+    }
+
+    private void verifyKeyAndRepresentationAlignment(List<RawColumnData> fullCols, List<RawColumnData> filtCols) {
+        Map<String, Set<Integer>> fullColsByTable = new HashMap<>();
+        for (RawColumnData c : fullCols) {
+            fullColsByTable.computeIfAbsent(c.tableId, k -> new HashSet<>()).add(c.column);
+        }
+
+        int matchedTables = 0;
+        int unmatchedColIdx = 0;
+        for (RawColumnData fc : filtCols) {
+            Set<Integer> origIndices = fullColsByTable.get(fc.tableId);
+            if (origIndices != null) {
+                matchedTables++;
+                if (!origIndices.contains(fc.column)) {
+                    unmatchedColIdx++;
+                }
+            }
+        }
+        System.out.println(String.format(
+                "Diagnostica chiavi (sample=100): colonne Filt in tabelle comuni=%d, col_idx non corrispondenti=%d",
+                matchedTables, unmatchedColIdx));
+        if (!fullCols.isEmpty() && !filtCols.isEmpty()) {
+            System.out.println("Campione Full[0]: " + fullCols.get(0).distinctRawValues.stream().limit(4).collect(Collectors.toList()));
+            System.out.println("Campione Filt[0]: " + filtCols.get(0).distinctRawValues.stream().limit(4).collect(Collectors.toList()));
+        }
+        System.out.flush();
+    }
+
+    private List<JoinableColumn> excludeSourceColumn(
+            List<JoinableColumn> candidates, String sourceTableId, int sourceColumn, int k) {
+        List<JoinableColumn> filtered = new ArrayList<>(k);
+        for (JoinableColumn cand : candidates) {
+            if (cand.tableId().equals(sourceTableId) && cand.column() == sourceColumn) {
+                continue;
+            }
+            filtered.add(cand);
+            if (filtered.size() == k) {
+                break;
+            }
+        }
+        return filtered;
+    }
+
     private List<AnalyzerConfig> buildIndexerAnalyzerConfigs() throws IOException {
         List<AnalyzerConfig> list = new ArrayList<>();
 
-        // 1. Costruttore default di Indexer: cella intera + lowercase
         Analyzer defaultKeywordLower = CustomAnalyzer.builder()
                 .withTokenizer("keyword")
                 .addTokenFilter("lowercase")
                 .build();
         list.add(new AnalyzerConfig("Default(Keyword)", defaultKeywordLower));
 
-        // 2. Costruttore con Whitespace + LowerCase (mantiene numeri e punteggiatura, spezza sugli spazi)
         Analyzer whitespaceLower = CustomAnalyzer.builder()
                 .withTokenizer("whitespace")
                 .addTokenFilter("lowercase")
                 .build();
         list.add(new AnalyzerConfig("Whitespace+Lower", whitespaceLower));
 
-        // 3. Costruttore con SimpleAnalyzer / Letter + LowerCase (solo sequenze di lettere)
         Analyzer simpleLetterLower = CustomAnalyzer.builder()
                 .withTokenizer("letter")
                 .addTokenFilter("lowercase")
                 .build();
         list.add(new AnalyzerConfig("Simple(Letter)", simpleLetterLower));
 
-        // 4. Costruttore con StandardAnalyzer (tokenizzazione standard + rimozione stopword inglesi)
         list.add(new AnalyzerConfig("StandardAnalyzer", new StandardAnalyzer()));
 
         return list;
     }
 
-    private List<AnalyzedColumnData> analyzeColumns(
+    private List<AnalyzedColumnData> analyzeColumnsSinglePass(
             List<RawColumnData> rawColumns, Analyzer analyzer, StringPool pool) throws IOException {
         List<AnalyzedColumnData> result = new ArrayList<>(rawColumns.size());
         for (RawColumnData raw : rawColumns) {
-            TokenSet tokens = new TokenSet();
-            for (String cellValue : raw.rawValues) {
-                extractTokens(analyzer, cellValue, tokens, pool);
+            StringSet tokens = new StringSet();
+            for (String cellValue : raw.distinctRawValues) {
+                extractTokensSinglePass(analyzer, cellValue, tokens, pool);
             }
             result.add(new AnalyzedColumnData(raw.docId, raw.tableId, raw.column, tokens));
         }
         return result;
     }
 
-    private List<QueryTerms> analyzeQueries(
-            List<RawQuerySample> rawQueries, Analyzer analyzer) throws IOException {
+    private List<QueryTerms> buildNormalizedAnalyzedQueries(
+            List<RawQuerySample> rawQueries, QueryInterrogator interrogator, Analyzer analyzer) throws IOException {
         List<QueryTerms> result = new ArrayList<>(rawQueries.size());
         for (RawQuerySample rq : rawQueries) {
-            TokenSet tokens = new TokenSet();
-            for (String rawCell : rq.sampledRawValues) {
-                extractTokens(analyzer, rawCell, tokens, null);
+            Map<String, String> normalizedMap = interrogator.normalizza(rq.sampledRawValues);
+            StringSet tokens = new StringSet();
+            for (String normVal : normalizedMap.keySet()) {
+                extractTokensSinglePass(analyzer, normVal, tokens, null);
             }
-            if (!tokens.isEmpty()) {
-                QueryTerms qt = new QueryTerms();
-                for (String tok : tokens) {
-                    qt.put(tok, tok);
-                }
-                result.add(qt);
+            QueryTerms qt = new QueryTerms();
+            for (String tok : tokens) {
+                qt.put(tok, tok);
             }
+            result.add(qt);
         }
         return result;
     }
 
-    private void extractTokens(
-            Analyzer analyzer, String text, TokenSet outTokens, StringPool pool) throws IOException {
+    private void extractTokensSinglePass(
+            Analyzer analyzer, String text, StringSet outTokens, StringPool pool) throws IOException {
         if (text == null || text.trim().isEmpty()) {
             return;
         }
@@ -482,13 +722,19 @@ public class MergeListEvaluationTest extends TestCase {
     }
 
     private List<GroundTruthEntry> computeLuceneEquivalentGroundTruth(
-            List<AnalyzedColumnData> allColumns, QueryTerms queryKeys) {
+            List<AnalyzedColumnData> allColumns,
+            QueryTerms queryKeys,
+            String excludeTableId,
+            int excludeColumn) {
 
         Set<String> qSet = queryKeys.keySet();
         int qSize = qSet.size();
         List<GroundTruthEntry> matches = new ArrayList<>();
 
         for (AnalyzedColumnData col : allColumns) {
+            if (col.tableId.equals(excludeTableId) && col.column == excludeColumn) {
+                continue;
+            }
             if (col.analyzedTokens.isEmpty()) {
                 continue;
             }
@@ -529,11 +775,14 @@ public class MergeListEvaluationTest extends TestCase {
             List<GroundTruthEntry> groundTruth,
             int k,
             long latencyNanos,
-            LuceneEvalAccumulator acc) {
+            SeedRunMetrics acc) {
+
+        acc.addLatency(latencyNanos);
 
         if (groundTruth.isEmpty()) {
-            double p = topDocsResults.isEmpty() ? 1.0 : 0.0;
-            acc.addQueryMetrics(p, 1.0, p, p, topDocsResults.size(), 0, 0.0, latencyNanos);
+            if (!topDocsResults.isEmpty()) {
+                acc.addQueryMetrics(0.0, 1.0, 0.0, 0.0, topDocsResults.size(), 0, 0.0);
+            }
             return;
         }
 
@@ -585,7 +834,7 @@ public class MergeListEvaluationTest extends TestCase {
         double apAtK = idealK == 0 ? 1.0 : sumPrecisionsForAp / idealK;
         double containmentMae = evalLimit == 0 ? 0.0 : sumContainmentError / evalLimit;
 
-        acc.addQueryMetrics(pAtK, rAtK, apAtK, reciprocalRank, evalLimit, exactScoreMatches, containmentMae, latencyNanos);
+        acc.addQueryMetrics(pAtK, rAtK, apAtK, reciprocalRank, evalLimit, exactScoreMatches, containmentMae);
     }
 
     private List<RawQuerySample> generateRawQueries(
@@ -596,46 +845,40 @@ public class MergeListEvaluationTest extends TestCase {
 
         Random rng = new Random(seed);
         List<RawColumnData> validSources = sourceColumns.stream()
-                .filter(c -> c.rawValues.size() >= 3)
+                .filter(c -> c.distinctRawValues.size() >= 3)
                 .collect(Collectors.toList());
 
         if (validSources.isEmpty()) {
             return Collections.emptyList();
         }
 
-        List<RawQuerySample> queries = new ArrayList<>();
+        List<RawQuerySample> queries = new ArrayList<>(numQueries);
         for (int q = 0; q < numQueries; q++) {
             RawColumnData targetCol = validSources.get(rng.nextInt(validSources.size()));
-            List<String> pool = new ArrayList<>(targetCol.rawValues);
+            List<String> pool = new ArrayList<>(targetCol.distinctRawValues);
             Collections.shuffle(pool, rng);
 
             int take = Math.min(maxCellsPerQuery, Math.max(2, rng.nextInt(pool.size()) + 1));
             List<String> sampledValues = new ArrayList<>(pool.subList(0, take));
 
             RawColumnData noiseCol = validSources.get(rng.nextInt(validSources.size()));
-            List<String> noisePool = noiseCol.rawValues;
+            List<String> noisePool = noiseCol.distinctRawValues;
             sampledValues.add(noisePool.get(rng.nextInt(noisePool.size())));
 
-            queries.add(new RawQuerySample(sampledValues));
+            queries.add(new RawQuerySample(targetCol.tableId, targetCol.column, sampledValues));
         }
         return queries;
     }
 
-    private List<RawColumnData> loadRawColumns(
-            Connection conn, String parquetPath, String idExprT, String sampleIdsTable, StringPool pool) throws SQLException {
-        ColumnRawMap grouped = new ColumnRawMap();
-        String sql = String.format(
-                "WITH sampled_tables AS (" +
-                "  SELECT %s AS table_id, t.cells " +
-                "  FROM read_parquet('%s') t " +
-                "  SEMI JOIN %s s ON %s = s.resolved_id" +
-                ") " +
-                "SELECT st.table_id, " +
+    private List<RawColumnData> loadRawColumnsFromTemp(
+            Connection conn, StringPool pool) throws SQLException {
+        ColumnValueMap grouped = new ColumnValueMap();
+        String sql =
+                "SELECT t.id AS table_id, " +
                 "CAST(c.Coordinates.\"column\" AS INTEGER) AS col_idx, " +
                 "c.cleanedText AS val " +
-                "FROM sampled_tables st, UNNEST(st.cells) AS u(c) " +
-                "WHERE COALESCE(c.isHeader, false) = false",
-                idExprT, escapeSql(parquetPath), sampleIdsTable, idExprT);
+                "FROM sampled_full_tables t, UNNEST(t.cells) AS u(c) " +
+                "WHERE COALESCE(c.isHeader, false) = false";
 
         try (Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -648,7 +891,7 @@ public class MergeListEvaluationTest extends TestCase {
                 }
                 String internedId = pool.deduplicate(tableId);
                 String internedVal = pool.deduplicate(val);
-                grouped.computeIfAbsent(new ColumnKey(internedId, colIdx), k -> new RawCellList())
+                grouped.computeIfAbsent(new ColumnKey(internedId, colIdx), k -> new StringSet())
                        .add(internedVal);
             }
         }
@@ -656,25 +899,19 @@ public class MergeListEvaluationTest extends TestCase {
         List<RawColumnData> result = new ArrayList<>(grouped.size());
         int docId = 0;
         for (ColumnKey key : grouped.keySet()) {
-            result.add(new RawColumnData(docId++, key.tableId, key.column, grouped.get(key)));
+            result.add(new RawColumnData(docId++, key.tableId, key.column, new ArrayList<>(grouped.get(key))));
         }
         return result;
     }
 
-    private List<RawColumnData> loadPreprocessedColumns(
-            Connection conn, String parquetPath, String idExprT, String sampleIdsTable, StringPool pool) throws SQLException {
-        ColumnRawMap grouped = new ColumnRawMap();
-        String sql = String.format(
-                "WITH sampled_tables AS (" +
-                "  SELECT %s AS table_id, t.columns " +
-                "  FROM read_parquet('%s') t " +
-                "  SEMI JOIN %s s ON %s = s.resolved_id" +
-                ") " +
-                "SELECT st.table_id, " +
+    private List<RawColumnData> loadPreprocessedColumnsFromTemp(
+            Connection conn, StringPool pool) throws SQLException {
+        ColumnValueMap grouped = new ColumnValueMap();
+        String sql =
+                "SELECT t.id AS table_id, " +
                 "col.col_idx AS col_idx, " +
                 "tok AS val " +
-                "FROM sampled_tables st, UNNEST(st.columns) AS u(col), UNNEST(col.tokens) AS v(tok)",
-                idExprT, escapeSql(parquetPath), sampleIdsTable, idExprT);
+                "FROM sampled_filt_tables t, UNNEST(t.columns) AS u(col), UNNEST(col.tokens) AS v(tok)";
 
         try (Statement stmt = conn.createStatement();
              ResultSet rs = stmt.executeQuery(sql)) {
@@ -687,7 +924,7 @@ public class MergeListEvaluationTest extends TestCase {
                 }
                 String internedId = pool.deduplicate(tableId);
                 String internedVal = pool.deduplicate(val);
-                grouped.computeIfAbsent(new ColumnKey(internedId, colIdx), k -> new RawCellList())
+                grouped.computeIfAbsent(new ColumnKey(internedId, colIdx), k -> new StringSet())
                        .add(internedVal);
             }
         }
@@ -695,46 +932,9 @@ public class MergeListEvaluationTest extends TestCase {
         List<RawColumnData> result = new ArrayList<>(grouped.size());
         int docId = 0;
         for (ColumnKey key : grouped.keySet()) {
-            result.add(new RawColumnData(docId++, key.tableId, key.column, grouped.get(key)));
+            result.add(new RawColumnData(docId++, key.tableId, key.column, new ArrayList<>(grouped.get(key))));
         }
         return result;
-    }
-
-    private void indexColumnsToLucene(
-            List<AnalyzedColumnData> columns, Path indexDir, Analyzer analyzer) throws Exception {
-        try (Directory dir = FSDirectory.open(indexDir);
-             IndexWriter writer = new IndexWriter(dir,
-                     new IndexWriterConfig(analyzer).setOpenMode(IndexWriterConfig.OpenMode.CREATE))) {
-            for (AnalyzedColumnData col : columns) {
-                Document doc = new Document();
-                doc.add(new StringField("id", col.tableId, Field.Store.YES));
-                doc.add(new StoredField("colonna", col.column));
-                for (String token : col.analyzedTokens) {
-                    doc.add(new TextField("contenuto", token, Field.Store.YES));
-                }
-                writer.addDocument(doc);
-            }
-            writer.commit();
-        }
-    }
-
-    private String resolveIdExpression(Connection conn, String parquetPath, String alias) throws SQLException {
-        Set<String> cols = new HashSet<>();
-        try (Statement stmt = conn.createStatement();
-             ResultSet rs = stmt.executeQuery(
-                     "DESCRIBE SELECT * FROM read_parquet('" + escapeSql(parquetPath) + "')")) {
-            while (rs.next()) {
-                cols.add(rs.getString("column_name"));
-            }
-        }
-        String prefix = (alias == null || alias.isEmpty()) ? "" : alias + ".";
-        if (cols.contains("id")) {
-            return "CAST(" + prefix + "id AS VARCHAR)";
-        }
-        if (cols.contains("_id")) {
-            return "COALESCE(TRY_CAST(" + prefix + "_id.\"$oid\" AS VARCHAR), CAST(" + prefix + "_id AS VARCHAR))";
-        }
-        throw new IllegalStateException("Nessuna colonna 'id' o '_id' trovata in " + parquetPath);
     }
 
     private long querySingleLong(Connection conn, String sql) throws SQLException {

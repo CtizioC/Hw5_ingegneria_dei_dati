@@ -20,16 +20,16 @@ public class App {
 
 	public static void main(String[] args) throws Exception {
 
-		//Indexer indexer = new Indexer(directory_indici);
+	//	Indexer indexer = new Indexer(directory_indici,  CustomAnalyzer.builder() .withTokenizer("keyword")        .addTokenFilter("lowercase")    .build());
 		DatabaseManager dataset = new DatabaseManager("homework5//tables.parquet");
-	if (!java.nio.file.Files.exists(java.nio.file.Paths.get(directory_indici))) {
-    Indexer indexer = new Indexer(directory_indici, CustomAnalyzer.builder()
-			    .withTokenizer("keyword")
-			    .addTokenFilter("lowercase")
-			    .build());
+	//if (!java.nio.file.Files.exists(java.nio.file.Paths.get(directory_indici))) {
+    Indexer indexer = new Indexer(directory_indici,  CustomAnalyzer.builder()
+                .withTokenizer("keyword")
+                .addTokenFilter("lowercase")
+                .build());
     indexer.indexParquet(dataset.getConnection());
     indexer.close();
-	}
+	//}
 
 		QueryInterrogator interrogator = new QueryInterrogator(directory_indici);
 		Scanner scanner = new Scanner(System.in);
