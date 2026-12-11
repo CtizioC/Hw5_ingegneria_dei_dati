@@ -45,7 +45,7 @@ public class Indexer {
 	private Analyzer analyzer;			//analyzer per l'indice
 
 
-	public Indexer(String directoryIndici) throws IOException {
+	public Indexer(String directoryIndici, Analyzer analyzer) throws IOException {
 		this.path = Paths.get(directoryIndici);						//riceve il path dal main
 		this.analyzer=//new KeywordAnalyzer(); 		//crea un analyzer (Keyword perchè voglio che non ci sia tokenizzazione)
 				 CustomAnalyzer.builder()
@@ -127,6 +127,7 @@ public void close() throws IOException {
     writer.close();
     directory.close();
 }
+
 
 
 public void indexParquet(Connection connection) throws Exception {

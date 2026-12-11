@@ -1,8 +1,3 @@
-query_value,T1.Region (join),T1.Highest point,T1.Province,T1.Elevation
-Campania,Campania,La Gallinola,CE,1.923 m
-Emilia-Romagna,Emilia-Romagna,Monte Cimone,MO,2.165 m
-Lazio,Lazio,Monte Gorzano,RI,2.458 m
-Liguria,Liguria,Monte Saccarello,IM,2.201 m
-Lombardia,Lombardia,Punta Perrucchetti (Bernina massif),SO,4.021 m
-Piemonte,Piemonte,Grenzgipfel (Monte Rosa),VB,4.618 m
-Veneto,Veneto,Marmolada,BL,3.342 m
+version https://git-lfs.github.com/spec/v1
+oid sha256:00356c2f2fd52b277a74bd2490d484de3cfbbf8aae50ee233d9df113bf7700a5
+size 233

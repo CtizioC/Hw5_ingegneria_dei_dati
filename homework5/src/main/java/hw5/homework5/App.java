@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
+import org.apache.lucene.analysis.custom.CustomAnalyzer;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.store.FSDirectory;
 
 public class App {
+	
 	// Nome della directory in cui cercare il file .json
 	private static final String DIRECTORY_JSON ="homework5/tables.parquet";
 	private static final String directory_indici = "homework5/directoryIndici";
@@ -21,7 +23,10 @@ public class App {
 		//Indexer indexer = new Indexer(directory_indici);
 		DatabaseManager dataset = new DatabaseManager("homework5//tables.parquet");
 	if (!java.nio.file.Files.exists(java.nio.file.Paths.get(directory_indici))) {
-    Indexer indexer = new Indexer(directory_indici);
+    Indexer indexer = new Indexer(directory_indici, CustomAnalyzer.builder()
+			    .withTokenizer("keyword")
+			    .addTokenFilter("lowercase")
+			    .build());
     indexer.indexParquet(dataset.getConnection());
     indexer.close();
 	}
