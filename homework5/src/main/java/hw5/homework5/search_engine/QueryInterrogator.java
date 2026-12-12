@@ -1,4 +1,4 @@
-package hw5.homework5;
+package hw5.homework5.search_engine;
 
 import java.io.IOException;
 import java.nio.file.Paths;
@@ -51,7 +51,7 @@ public class QueryInterrogator {
     }
 
     // Stampa i risultati della ricerca sulla riga di comando
-    public void interrogate(String queryTestuale) throws Exception {
+    public List<Articolo> interrogate(String queryTestuale) throws Exception {
         /*
          * Chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi ogni
          * token viene aggiunto alla query
@@ -73,19 +73,32 @@ public class QueryInterrogator {
         Query query = builder.build();
         TopDocs hits = searcher.search(query, 10);
         StoredFields storedFields = searcher.storedFields();
-        System.out.println(query + "\n\nNumero di documenti trovati: " + hits.totalHits.value());
+        System.out.println();
+        System.out.println(query + "\nNumero di documenti trovati: " + hits.totalHits.value());
+        List<Articolo> risultati = new ArrayList<>();
 
         for (ScoreDoc scoreDoc : hits.scoreDocs) {
             Document doc = storedFields.document(scoreDoc.doc);
+            String id = doc.get("id");
+            StringBuilder contenuto = new StringBuilder();
 
-            System.out.println("-------------------------");
-            System.out.println("Colonna: ");
             for (String s : doc.getValues("contenuto")) {
-                System.out.println(s);
+                if (contenuto.length() > 0) {
+                    contenuto.append(" ");
+                }
+                contenuto.append(s);
             }
-            System.out.println("Appartenente alla tabella: " + doc.get("id"));
-            System.out.println("Punteggio: " + scoreDoc.score);
+            // System.out.println("String id = " + id + " | Titolo = " + doc.get("titolo") +
+            // " | Contenuto = " + contenuto.toString() + " | Abstract = " +
+            // doc.get("abstract"));
+            Articolo colonna = new Articolo(
+                    id,
+                    doc.get("titolo"),
+                    contenuto.toString(),
+                    doc.get("abstract"));
+            risultati.add(colonna);
         }
+        return risultati;
     }
 
     // Rende la query dell'utente compatibile con Lucene, aggiungendo il prefisso
