@@ -32,7 +32,8 @@ import org.apache.lucene.analysis.custom.CustomAnalyzer;
 import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 
-import hw5.homework5.QueryInterrogator.JoinableColumn;
+import hw5.homework5.search_engine.QueryInterrogator;
+import hw5.homework5.search_engine.QueryInterrogator.JoinableColumn;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;

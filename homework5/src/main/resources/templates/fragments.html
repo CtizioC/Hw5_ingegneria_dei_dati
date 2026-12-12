@@ -1,0 +1,117 @@
+﻿<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+</head>
+
+<body>
+	<div th:fragment="siteHeader">
+		<header>
+			<div>
+
+				<div class="logo-nav">
+					<nav><a href="/" style="font-size: 2rem;">Joinable Table Search</a>
+					</nav>
+					<!-- Sezione sinistra: logo/navigazione
+						<a th:href="@{/books}">Libri</a>
+						<a th:href="@{/authors}">Autori</a-->
+				</div>
+
+			</div>
+		</header>
+		<br>
+	</div>
+
+	<div th:fragment="allNewsList(allNews)">
+		<ul class="book-list">
+			<li th:each="table : ${allNews}">
+
+				<a class="book-item" style="display: flex; flex-direction: column;">
+					<div class="book-details">
+						<span class="book-title" th:text="|Tabella ${table.idTable}|">Tabella</span>
+						<span class="book-meta">
+							<span th:text="|Punteggi colonne: ${table.scorePerColumn}|">Punteggi colonne</span>
+							<ul>
+								<li th:each="column : ${table.columns}"
+									th:text="|Colonna ${column.index} - score ${column.score} - valori: ${column.values}|">
+									Informazioni colonna
+								</li>
+							</ul>
+						</span>
+					</div>
+				</a>
+
+			</li>
+		</ul>
+	</div>
+
+	<div th:fragment="searchBar">
+		<form th:action="@{/search}" method="get">
+			<div style="display: flex; gap: 0.5rem; max-width: 700px; margin: 0 auto;">
+
+				<!-- Campo di testo -->
+				<input type="text" name="query" th:value="${param.query}"
+					placeholder="Cerca una colonna nella forma: &#34;cella1&#34;, &#34;cella2&#34;, ..." required
+					maxlength="500" style="flex: 1; padding: 1rem; border: 1px solid var(--text-secondary);
+    border-radius: var(--border-radius); font-size: 1rem;
+    background: white; color: black;">
+
+				<!-- Pulsante impostazioni
+				<details style="position: relative;">
+
+					<summary class="btn" style="list-style: none; cursor: pointer;
+                         display: flex; align-items: center;
+                         justify-content: center;" title="Impostazioni">
+						<i class="bi bi-gear"></i>
+					</summary>
+
+					<div style="position: absolute; right: 0; top: 110%;
+                            z-index: 10; background: var(--surface);
+                            padding: 1rem; border-radius: var(--border-radius);
+                            box-shadow: var(--shadow); width: 180px;">
+
+						<label for="field" style="display: block; margin-bottom: 0.5rem;">
+							Cerca in:
+						</label>
+
+						<select name="field" id="field" style="width: 100%; padding: 0.5rem;
+                            border-radius: var(--border-radius);">
+
+							<option value="nome"
+								th:selected="${param.field != null and param.field[0] == 'nome'}">
+								Nome articolo
+							</option>
+
+							<option value="contenuto"
+								th:selected="${param.field == null or param.field[0] == 'contenuto'}">
+								Contenuto
+							</option>
+
+							<option value="abstract"
+								th:selected="${param.field != null and param.field[0] == 'abstract'}">
+								Abstract
+							</option>
+
+						</select>
+					</div>
+				</details-->
+
+				<!-- Pulsante ricerca -->
+				<button type="submit" class="btn" title="Cerca">
+					<i class="bi bi-search"></i>
+				</button>
+
+			</div>
+		</form>
+		<form th:action="@{/join}" method="get" style="margin-top: 0.75rem; text-align: center;">
+			<input type="hidden" name="query" th:value="${query}" />
+			<input type="hidden" name="maxCandidates" value="5" />
+			<button type="submit" class="btn" th:disabled="${param.query == null or #strings.isEmpty(param.query[0])}">
+				Genera tabella join
+			</button>
+		</form>
+	</div>
+</body>
+
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabella di join</title>
+    <link rel="stylesheet" th:href="@{/css/stile.css}" />
+</head>
+
+<body>
+    <div th:replace="~{fragments.html :: siteHeader}"></div>
+    <main class="main-container">
+        <h1>Tabella di join</h1>
+        <p th:if="${query != null}" th:text="|Query: ${query}|">Query</p>
+
+        <div th:if="${error != null}">
+            <h2 th:text="${error}">Errore durante la creazione del join.</h2>
+        </div>
+
+        <div th:if="${headers != null and !headers.isEmpty()}" style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th th:each="header : ${headers}"
+                            th:text="${header}"
+                            style="border: 1px solid #ccc; padding: 0.6rem; text-align: left;">
+                            Colonna
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="row : ${rows}">
+                        <td th:each="cell : ${row}"
+                            th:text="${cell}"
+                            style="border: 1px solid #ccc; padding: 0.6rem;">
+                            Valore
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p th:if="${headers == null or headers.isEmpty()}">
+            Nessuna riga disponibile nella tabella di join.
+        </p>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
+            <a class="btn" th:href="${downloadUrl}">Scarica CSV</a>
+            <a class="btn" th:href="@{/}">Nuova ricerca</a>
+        </div>
+    </main>
+</body>
+
+</html>
