@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Risultati</title>
+	<link rel="stylesheet" th:href="@{/css/stile.css}" />
+	<!-- Favicon -->
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+	<meta name="theme-color" content="#00ad90">
+</head>
+
+<body>
+	<div th:replace="~{fragments.html :: siteHeader}"></div>
+	<div class="main-container">
+		<h2>Risultati più pertinenti:</h2>
+		<br>
+		<div style="display: flex; flex-direction: column; gap: 2rem; margin-bottom: 3rem;">
+
+			<div th:replace="~{fragments.html :: searchBar}"></div>
+
+			<div th:if="${allNews.isEmpty()}">
+				<h2>Non sono presenti notizie pertinenti.</h2>
+			</div>
+			<div th:unless="${allNews.isEmpty()}" th:replace="~{fragments.html :: allNewsList(${allNews})}"></div>
+
+		</div>
+</body>
+
+</html>

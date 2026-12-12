@@ -30,7 +30,8 @@ import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 
-import hw5.homework5.QueryInterrogator.JoinableColumn;
+import hw5.homework5.search_engine.QueryInterrogator;
+import hw5.homework5.search_engine.QueryInterrogator.JoinableColumn;
 import junit.framework.TestCase;
 
 public abstract class AbstractMergeListEvaluationTest extends TestCase {
