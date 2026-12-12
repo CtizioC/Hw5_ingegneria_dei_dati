@@ -478,7 +478,14 @@ public final class IrEvaluationSupport {
             List<RawQuerySample> rawQueries, QueryInterrogator interrogator, Analyzer analyzer) throws IOException {
         List<QueryTerms> result = new ArrayList<>(rawQueries.size());
         for (RawQuerySample rq : rawQueries) {
-            java.util.Map<String, String> normalizedMap = interrogator.normalizza(rq.sampledRawValues);
+            // Le query sintetiche rappresentano valori letterali del dataset, non
+            // operatori booleani: '+' e '-' iniziali fanno parte del valore.
+            java.util.Map<String, String> normalizedMap = new LinkedHashMap<>();
+            for (String value : rq.sampledRawValues) {
+                if (value != null && !value.isBlank()) {
+                    normalizedMap.putIfAbsent(value.toLowerCase(java.util.Locale.ROOT), value);
+                }
+            }
             StringSet tokens = new StringSet();
             for (String normVal : normalizedMap.keySet()) {
                 extractTokensSinglePass(analyzer, normVal, tokens, null);
