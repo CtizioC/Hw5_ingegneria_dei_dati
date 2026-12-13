@@ -3,10 +3,10 @@ package hw5.homework5;
 import java.io.IOException;
 
 import org.apache.lucene.queryparser.classic.ParseException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import org.springframework.beans.factory.annotation.Value;
 
 import hw5.homework5.search_engine.QueryInterrogator;
 
@@ -55,8 +55,7 @@ public class WebApplication {
 		 * }
 		 * if (!input.isEmpty() && input.startsWith("\"")) {
 		 * interrogator.interrogate(input);
-		 * }
-		 * }
+		 * } }
 		 */
 		SpringApplication.run(WebApplication.class, args);
 	}
