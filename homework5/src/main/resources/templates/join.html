@@ -4,14 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tabella di join</title>
+    <title>Tabella di Join</title>
     <link rel="stylesheet" th:href="@{/css/stile.css}" />
 </head>
 
 <body>
     <div th:replace="~{fragments.html :: siteHeader}"></div>
     <main class="main-container">
-        <h1>Tabella di join</h1>
+        <h1>Tabella di Join</h1>
         <p th:if="${query != null}" th:text="|Query: ${query}|">Query</p>
 
         <div th:if="${error != null}">
@@ -22,8 +22,7 @@
             <table style="width: 100%; border-collapse: collapse;">
                 <thead>
                     <tr>
-                        <th th:each="header : ${headers}"
-                            th:text="${header}"
+                        <th th:each="header : ${headers}" th:text="${header}"
                             style="border: 1px solid #ccc; padding: 0.6rem; text-align: left;">
                             Colonna
                         </th>
@@ -31,9 +30,7 @@
                 </thead>
                 <tbody>
                     <tr th:each="row : ${rows}">
-                        <td th:each="cell : ${row}"
-                            th:text="${cell}"
-                            style="border: 1px solid #ccc; padding: 0.6rem;">
+                        <td th:each="cell : ${row}" th:text="${cell}" style="border: 1px solid #ccc; padding: 0.6rem;">
                             Valore
                         </td>
                     </tr>
@@ -42,7 +39,7 @@
         </div>
 
         <p th:if="${headers == null or headers.isEmpty()}">
-            Nessuna riga disponibile nella tabella di join.
+            L'operazione di Join non ha prodotto risultati.
         </p>
 
         <div style="margin-top: 1.5rem; display: flex; gap: 1rem;">
