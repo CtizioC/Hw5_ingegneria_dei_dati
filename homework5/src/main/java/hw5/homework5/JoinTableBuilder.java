@@ -512,51 +512,175 @@ public class JoinTableBuilder {
     // EXPORT JOIN COMPLETO
     // ============================================================
 
-    public Path exportJoinCompleto(
-            List<JoinableColumn> candidati,
-            Map<String, String> queryKeys,
-            int nCandidati,
-            boolean leftJoin,
-            Path file
-    ) throws SQLException, IOException {
+    
+public Path exportJoinCompleto(
+        List<JoinableColumn> candidati,
+        Map<String, String> queryKeys,
+        int nCandidati,
+        boolean leftJoin,
+        Path file
+) throws SQLException, IOException {
 
-        List<JoinableColumn> scelti = candidati.stream()
-                .limit(nCandidati)
-                .toList();
+    List<JoinableColumn> scelti = candidati.stream()
+            .limit(nCandidati)
+            .toList();
 
-        if (scelti.isEmpty()) return null;
+    if (scelti.isEmpty()) return null;
 
-        Set<String> ids = new HashSet<>();
+    Set<String> ids = new HashSet<>();
 
-        for (JoinableColumn c : scelti) {
-            ids.add(c.tableId());
+    for (JoinableColumn c : scelti) {
+        ids.add(c.tableId());
+    }
+
+    Map<String, RawTable> tabelle = caricaTabelle(ids);
+
+    // ============================================================
+    // 1. Raggruppamento dei candidati per tableId
+    // ============================================================
+
+    Map<String, String> nomiTemporanei = new HashMap<>();
+
+    Map<String, Set<Integer>> colonneJoin = new HashMap<>();
+
+    List<JoinableColumn> validi = new ArrayList<>();
+
+    int numeroTabelle = 0;
+
+    for (JoinableColumn c : scelti) {
+
+        if (!tabelle.containsKey(c.tableId())) {
+            continue;
         }
 
-        Map<String, RawTable> tabelle = caricaTabelle(ids);
+        validi.add(c);
 
-        List<String> temporanee = new ArrayList<>();
+        colonneJoin.computeIfAbsent(
+                c.tableId(),
+                k -> new TreeSet<>()
+        ).add(c.column());
 
-        try (Statement st = connection.createStatement()) {
+        if (!nomiTemporanei.containsKey(c.tableId())) {
 
-            // 1. Tabella dei valori della query
+            numeroTabelle++;
 
-            st.execute(
-                    "CREATE OR REPLACE TEMP TABLE q " +
-                    "(chiave VARCHAR, query_value VARCHAR)"
+            nomiTemporanei.put(
+                    c.tableId(),
+                    "data_" + numeroTabelle
+            );
+        }
+    }
+
+    if (validi.isEmpty()) return null;
+
+    List<String> temporanee = new ArrayList<>();
+
+    Path parent = file.toAbsolutePath().getParent();
+
+    if (parent != null) {
+        Files.createDirectories(parent);
+    }
+
+    try (Statement st = connection.createStatement()) {
+
+        // ========================================================
+        // 2. Creazione e caricamento di UNA tabella per tableId
+        // ========================================================
+
+        for (Map.Entry<String, String> entry :
+                nomiTemporanei.entrySet()) {
+
+            String tableId = entry.getKey();
+            String nome = entry.getValue();
+
+            RawTable t = tabelle.get(tableId);
+
+            List<Integer> cols = new ArrayList<>(t.colonne);
+
+            List<Integer> joinCols = new ArrayList<>(
+                    colonneJoin.get(tableId)
             );
 
-            temporanee.add("q");
+            // Creazione struttura tabella
 
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "INSERT INTO q VALUES (?, ?)"
-            )) {
+            StringBuilder ddl = new StringBuilder(
+                    "CREATE OR REPLACE TEMP TABLE "
+                            + nome + " ("
+            );
+
+            boolean first = true;
+
+            for (int col : cols) {
+
+                if (!first) ddl.append(", ");
+
+                ddl.append("c").append(col).append(" VARCHAR");
+
+                first = false;
+            }
+
+            // Colonne normalizzate per il join
+
+            for (int col : joinCols) {
+
+                ddl.append(", k")
+                        .append(col)
+                        .append(" VARCHAR");
+            }
+
+            ddl.append(")");
+
+            st.execute(ddl.toString());
+
+            temporanee.add(nome);
+
+            // Preparazione inserimento
+
+            int parametri = cols.size() + joinCols.size();
+
+            String ins = "INSERT INTO " + nome
+                    + " VALUES ("
+                    + String.join(
+                            ", ",
+                            Collections.nCopies(parametri, "?")
+                    )
+                    + ")";
+
+            try (PreparedStatement ps =
+                         connection.prepareStatement(ins)) {
 
                 int count = 0;
 
-                for (Map.Entry<String, String> e : queryKeys.entrySet()) {
+                for (Map<Integer, String> riga :
+                        t.rows.values()) {
 
-                    ps.setString(1, e.getKey());
-                    ps.setString(2, e.getValue());
+                    int k = 1;
+
+                    // Inserimento colonne originali
+
+                    for (int col : cols) {
+
+                        setNullable(
+                                ps,
+                                k++,
+                                riga.get(col)
+                        );
+                    }
+
+                    // Inserimento chiavi normalizzate
+
+                    for (int col : joinCols) {
+
+                        String valore = riga.get(col);
+
+                        setNullable(
+                                ps,
+                                k++,
+                                valore == null
+                                        ? null
+                                        : valore.toLowerCase(Locale.ROOT)
+                        );
+                    }
 
                     ps.addBatch();
 
@@ -570,163 +694,158 @@ public class JoinTableBuilder {
                 }
             }
 
-            StringBuilder select = new StringBuilder(
-                    "SELECT q.query_value AS \"query_value\""
+            System.out.printf(
+                    "Tabella %s caricata una sola volta: %s "
+                            + "(%d colonne, %d colonne join)%n",
+                    nome,
+                    tableId,
+                    cols.size(),
+                    joinCols.size()
             );
+        }
 
-            StringBuilder from = new StringBuilder(" FROM q");
+        // ========================================================
+        // 3. Costruzione SELECT e JOIN con alias
+        // ========================================================
 
-            // 2. Tabelle temporanee delle candidate
+        StringBuilder select = new StringBuilder(
+                "SELECT q.query_value AS \"query_value\""
+        );
 
-            int n = 1;
+        StringBuilder from = new StringBuilder(" FROM q");
 
-            for (JoinableColumn c : scelti) {
+        // Creazione tabella query
 
-                RawTable t = tabelle.get(c.tableId());
+        st.execute(
+                "CREATE OR REPLACE TEMP TABLE q "
+                        + "(chiave VARCHAR, query_value VARCHAR)"
+        );
 
-                if (t == null) continue;
+        temporanee.add("q");
 
-                String nome = "t" + n;
+        try (PreparedStatement ps = connection.prepareStatement(
+                "INSERT INTO q VALUES (?, ?)"
+        )) {
 
-                List<Integer> cols = new ArrayList<>(t.colonne);
+            int count = 0;
 
-                // Creazione tabella temporanea
+            for (Map.Entry<String, String> e :
+                    queryKeys.entrySet()) {
 
-                StringBuilder ddl = new StringBuilder(
-                        "CREATE OR REPLACE TEMP TABLE "
-                                + nome + " ("
-                );
+                ps.setString(1, e.getKey());
+                ps.setString(2, e.getValue());
 
-                for (int col : cols) {
-                    ddl.append("c").append(col).append(" VARCHAR, ");
+                ps.addBatch();
+
+                if (++count % BATCH_SIZE == 0) {
+                    ps.executeBatch();
                 }
-
-                ddl.append("k VARCHAR)");
-
-                st.execute(ddl.toString());
-
-                temporanee.add(nome);
-
-                // Inserimento a batch limitato
-
-                String ins = "INSERT INTO " + nome
-                        + " VALUES ("
-                        + "?, ".repeat(cols.size())
-                        + "?)";
-
-                try (PreparedStatement ps =
-                             connection.prepareStatement(ins)) {
-
-                    int count = 0;
-
-                    for (Map<Integer, String> riga : t.rows.values()) {
-
-                        int k = 1;
-
-                        for (int col : cols) {
-                            setNullable(ps, k++, riga.get(col));
-                        }
-
-                        String j = riga.get(c.column());
-
-                        setNullable(
-                                ps,
-                                k,
-                                j == null
-                                        ? null
-                                        : j.toLowerCase(Locale.ROOT)
-                        );
-
-                        ps.addBatch();
-
-                        if (++count % BATCH_SIZE == 0) {
-                            ps.executeBatch();
-                        }
-                    }
-
-                    if (count % BATCH_SIZE != 0) {
-                        ps.executeBatch();
-                    }
-                }
-
-                // Colonne in uscita
-
-                for (int col : cols) {
-
-                    String h = t.headers.get(col);
-
-                    if (h == null || h.isBlank()) {
-                        h = "col_" + col;
-                    }
-
-                    if (col == c.column()) {
-                        h += " (join)";
-                    }
-
-                    String alias = ("T" + n + "." + h)
-                            .replace("\"", "\"\"");
-
-                    select.append(", ")
-                            .append(nome)
-                            .append(".c")
-                            .append(col)
-                            .append(" AS \"")
-                            .append(alias)
-                            .append("\"");
-                }
-
-                from.append(
-                        leftJoin ? " LEFT JOIN " : " JOIN "
-                )
-                .append(nome)
-                .append(" ON ")
-                .append(nome)
-                .append(".k = q.chiave");
-
-                System.out.printf(
-                        "T%d = tabella %s, colonna di join %d (overlap %d)%n",
-                        n,
-                        c.tableId(),
-                        c.column(),
-                        c.overlap()
-                );
-
-                n++;
             }
 
-            // 3. Export CSV direttamente da DuckDB
+            if (count % BATCH_SIZE != 0) {
+                ps.executeBatch();
+            }
+        }
 
-            Path parent = file.toAbsolutePath().getParent();
+        // Un alias distinto per ogni candidato
 
-            if (parent != null) {
-                Files.createDirectories(parent);
+        int n = 1;
+
+        for (JoinableColumn c : validi) {
+
+            RawTable t = tabelle.get(c.tableId());
+
+            String tabella = nomiTemporanei.get(c.tableId());
+
+            String alias = "j" + n;
+
+            List<Integer> cols = new ArrayList<>(t.colonne);
+
+            // Colonne in output
+
+            for (int col : cols) {
+
+                String h = t.headers.get(col);
+
+                if (h == null || h.isBlank()) {
+                    h = "col_" + col;
+                }
+
+                if (col == c.column()) {
+                    h += " (join)";
+                }
+
+                String aliasColonna = ("T" + n + "." + h)
+                        .replace("\"", "\"\"");
+
+                select.append(", ")
+                        .append(alias)
+                        .append(".c")
+                        .append(col)
+                        .append(" AS \"")
+                        .append(aliasColonna)
+                        .append("\"");
             }
 
-            String sql = select + "" + from
-                    + " ORDER BY q.query_value";
+            // Join sulla colonna normalizzata
 
-            String out = file.toAbsolutePath()
-                    .toString()
-                    .replace("\\", "/")
-                    .replace("'", "''");
+            from.append(
+                    leftJoin ? " LEFT JOIN " : " JOIN "
+            )
+            .append(tabella)
+            .append(" AS ")
+            .append(alias)
+            .append(" ON ")
+            .append(alias)
+            .append(".k")
+            .append(c.column())
+            .append(" = q.chiave");
 
-            st.execute(
-                    "COPY (" + sql + ") TO '" + out
-                            + "' (HEADER, DELIMITER ',')"
+            System.out.printf(
+                    "T%d = tabella %s, colonna join %d "
+                            + "(overlap %d, alias %s)%n",
+                    n,
+                    c.tableId(),
+                    c.column(),
+                    c.overlap(),
+                    alias
             );
 
-            return file;
+            n++;
+        }
 
-        } finally {
+        // ========================================================
+        // 4. Esportazione CSV
+        // ========================================================
 
-            // Eliminazione delle tabelle temporanee
+        String sql = select + "" + from
+                + " ORDER BY q.query_value";
 
-            try (Statement st = connection.createStatement()) {
+        String out = file.toAbsolutePath()
+                .toString()
+                .replace("\\", "/")
+                .replace("'", "''");
 
-                for (String nome : temporanee) {
-                    st.execute("DROP TABLE IF EXISTS " + nome);
-                }
+        st.execute(
+                "COPY (" + sql + ") TO '" + out
+                        + "' (HEADER, DELIMITER ',')"
+        );
+
+        return file;
+
+    } finally {
+
+        // ========================================================
+        // 5. Eliminazione tabelle temporanee
+        // ========================================================
+
+        try (Statement st = connection.createStatement()) {
+
+            for (String nome : temporanee) {
+                st.execute("DROP TABLE IF EXISTS " + nome);
             }
         }
     }
+}
+
 }
