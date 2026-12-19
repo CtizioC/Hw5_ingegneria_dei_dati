@@ -1,7 +1,15 @@
 package hw5.homework5;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Properties;
 
+import org.apache.lucene.analysis.Analyzer;
+import org.apache.lucene.analysis.custom.CustomAnalyzer;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
@@ -13,23 +21,56 @@ import hw5.homework5.search_engine.QueryInterrogator;
 @SpringBootApplication
 public class WebApplication {
 
-	// Nome della directory in cui cercare il file .json
-	private static final String DIRECTORY_INDICI = "homework5/directoryIndici";
-
 	@Bean
-	public QueryInterrogator queryInterrogator()
+	public QueryInterrogator queryInterrogator(
+			@Value("${lucene.index.path:directoryIndici}") String indexPath)
 			throws IOException, ParseException {
-		return new QueryInterrogator(DIRECTORY_INDICI);
+		return new QueryInterrogator(resolveIndexPath(indexPath).toString());
+	}
+
+	private static Path resolveIndexPath(String configuredPath) {
+		Path configured = Paths.get(configuredPath);
+		if (configured.isAbsolute() && Files.isDirectory(configured)) {
+			return configured;
+		}
+
+		Path cwd = Paths.get("").toAbsolutePath();
+		Path[] candidates = {
+				cwd.resolve(configured),
+				cwd.resolve("homework5").resolve(configured),
+				cwd.getParent() == null ? configured : cwd.getParent().resolve(configured),
+				cwd.getParent() == null ? configured : cwd.getParent().resolve("homework5").resolve(configured)
+		};
+		for (Path candidate : candidates) {
+			Path normalized = candidate.toAbsolutePath().normalize();
+			if (Files.isDirectory(normalized) && hasLuceneSegments(normalized)) {
+				return normalized;
+			}
+		}
+		return candidates[0].toAbsolutePath().normalize();
+	}
+
+	private static boolean hasLuceneSegments(Path directory) {
+		try (DirectoryStream<Path> entries = Files.newDirectoryStream(directory, "segments_*")) {
+			return entries.iterator().hasNext();
+		} catch (IOException e) {
+			return false;
+		}
 	}
 
 	@Bean(destroyMethod = "close")
 	public DatabaseManager databaseManager(
-			@Value("${dataset.parquet.path:homework5/tables.parquet}") String parquetPath)
+			@Value("${dataset.parquet.path:homework5/no_duplicates.parquet}") String parquetPath)
 			throws java.sql.SQLException {
 		return new DatabaseManager(parquetPath);
 	}
 
 	public static void main(String[] args) throws Exception {
+		if (hasArgument(args, "--reindex")) {
+			rebuildIndex(args);
+			return;
+		}
+
 		/*
 		 * Indexer indexer = new Indexer(DIRECTORY_INDICI);
 		 * indexer.index(DATASET_JSON);
@@ -58,6 +99,61 @@ public class WebApplication {
 		 * } }
 		 */
 		SpringApplication.run(WebApplication.class, args);
+	}
+
+	private static void rebuildIndex(String[] args) throws Exception {
+		String configuredIndexPath = configuredValue(args, "lucene.index.path", "directoryIndici");
+		String datasetPath = configuredValue(args, "dataset.parquet.path", "homework5/no_duplicates.parquet");
+		Path indexPath = resolveIndexPath(configuredIndexPath);
+		System.out.println("Rigenero l'indice in " + indexPath + " usando " + datasetPath);
+
+		try (Analyzer analyzer = CustomAnalyzer.builder()
+				.withTokenizer("letter")
+				.addTokenFilter("lowercase")
+				.build()) {
+			DatabaseManager databaseManager = new DatabaseManager(datasetPath);
+			try {
+				Indexer indexer = new Indexer(indexPath.toString(), analyzer);
+				try {
+					indexer.indexParquet(databaseManager.getConnection());
+				} finally {
+					indexer.close();
+				}
+			} finally {
+				databaseManager.close();
+			}
+		}
+		System.out.println("Indice rigenerato correttamente.");
+	}
+
+	private static String configuredValue(String[] args, String key, String defaultValue) throws IOException {
+		String optionPrefix = "--" + key + "=";
+		for (String argument : args) {
+			if (argument.startsWith(optionPrefix)) {
+				return argument.substring(optionPrefix.length());
+			}
+		}
+
+		String systemProperty = System.getProperty(key);
+		if (systemProperty != null && !systemProperty.isBlank()) {
+			return systemProperty;
+		}
+
+		Properties properties = new Properties();
+		try (InputStream input = WebApplication.class.getClassLoader()
+				.getResourceAsStream("application.properties")) {
+			if (input != null) {
+				properties.load(input);
+			}
+		}
+		return properties.getProperty(key, defaultValue);
+	}
+
+	private static boolean hasArgument(String[] args, String expected) {
+		for (String argument : args) {
+			if (expected.equals(argument)) return true;
+		}
+		return false;
 	}
 
 }

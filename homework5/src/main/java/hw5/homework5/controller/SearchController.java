@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import hw5.homework5.ScoreTable;
 import hw5.homework5.service.SearchService;
 
 // Il Controller riceve la richiesta HTTP, ed in base a questa interagisce con
@@ -47,27 +48,38 @@ public class SearchController {
 	 * risultati più pertinenti
 	 */
 	@GetMapping("/search")
-	public String search(
-			@RequestParam(value = "query", required = false, defaultValue = "") String query,
-			/* @RequestParam(value = "field", defaultValue = "contenuto") String field, */
-			Model model) {
+public String search(
+        @RequestParam(value = "query", required = false, defaultValue = "") String query,
+        Model model) {
 
-		// Legge la riga e rimuove spazi iniziali/finali
-		String input = query.trim();
-		try {
-			model.addAttribute("allNews", searchService.search(input));
-		} catch (IllegalArgumentException e) {
-			model.addAttribute("allNews", java.util.List.of());
-			model.addAttribute("error", e.getMessage());
-		} catch (Exception e) {
-			model.addAttribute("allNews", java.util.List.of());
-			model.addAttribute("error", "Errore durante la ricerca.");
-		}
-		model.addAttribute("query", input);
+    String input = query.trim();
 
-		// model.addAttribute("field", field);
-		return "results";
-	}
+    try {
+        List<ScoreTable> results = searchService.search(input);
+
+        // Carica intestazioni e righe delle tabelle
+        results = searchService.loadDetails(results, input);
+
+        model.addAttribute("joinableTables", results);
+
+        System.out.println("Tabelle trovate: " + results.size());
+
+        for (ScoreTable table : results) {
+            System.out.println("Tabella: " + table.getIdTable());
+            System.out.println("Header: " + table.getHeaders());
+            System.out.println("Righe: " + table.getMatchingRows().size());
+        }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        model.addAttribute("joinableTables", List.of());
+        model.addAttribute("error", "Errore durante la ricerca.");
+    }
+
+    model.addAttribute("query", input);
+
+    return "results";
+}
 
 	@GetMapping("/join")
 	public String join(
