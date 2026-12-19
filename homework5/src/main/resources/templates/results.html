@@ -1,31 +1,196 @@
+
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org">
 
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Risultati</title>
-	<link rel="stylesheet" th:href="@{/css/stile.css}" />
-	<!-- Favicon -->
-	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-	<meta name="theme-color" content="#00ad90">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Risultati Joinable Table Search</title>
+
+    <link rel="stylesheet" th:href="@{/css/stile.css}" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <meta name="theme-color" content="#00ad90">
 </head>
 
 <body>
-	<div th:replace="~{fragments.html :: siteHeader}"></div>
-	<div class="main-container">
-		<h2>Risultati più pertinenti:</h2>
-		<br>
-		<div style="display: flex; flex-direction: column; gap: 2rem; margin-bottom: 3rem;">
 
-			<div th:replace="~{fragments.html :: searchBar}"></div>
+    <div th:replace="~{fragments.html :: siteHeader}"></div>
 
-			<div th:if="${allNews.isEmpty()}">
-				<h2>Non sono presenti notizie pertinenti.</h2>
-			</div>
-			<div th:unless="${allNews.isEmpty()}" th:replace="~{fragments.html :: allNewsList(${allNews})}"></div>
+    <div class="main-container">
 
-		</div>
+        <h2>Risultati della ricerca</h2>
+
+        <div class="results-container">
+
+            <div th:replace="~{fragments.html :: searchBar}"></div>
+
+            <!-- Messaggio di errore -->
+            <div th:if="${error != null}" class="error-message">
+                <p th:text="${error}"></p>
+            </div>
+
+            <!-- Nessun risultato -->
+            <div th:if="${joinableTables == null or #lists.isEmpty(joinableTables)}"
+                 class="no-results">
+                <p>Nessuna tabella trovata.</p>
+            </div>
+
+            <!-- Risultati -->
+            <div th:if="${joinableTables != null and !#lists.isEmpty(joinableTables)}"
+                 class="tables-container">
+
+                <th:block th:each="table : ${joinableTables}">
+
+                    <div th:if="${table != null}" class="table-result">
+
+                        <!-- Nome tabella -->
+                        <h3 class="table-title"
+                            th:text="${table.tableName != null and !#strings.isEmpty(table.tableName)
+                                      ? 'Tabella ' + table.tableName
+                                      : 'Tabella senza nome'}">
+                        </h3>
+
+                        <!-- ID tabella -->
+                        <p class="table-info">
+                            ID tabella:
+
+                            <strong th:text="${table.idTable != null
+                                              and #strings.contains(table.idTable, 'ref=')
+                                              ? #strings.substringAfter(table.idTable, 'ref=')
+                                              : table.idTable != null
+                                                ? table.idTable
+                                                : 'Non disponibile'}">
+                                ID
+                            </strong>
+                        </p>
+
+                        <!-- Link sorgente -->
+                        <p class="table-info">
+                            Link sorgente:
+
+                            <a th:if="${table.idTable != null
+                                      and #strings.startsWith(table.idTable, 'http')}"
+                               th:href="${table.idTable}"
+                               th:text="${table.idTable}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Apri sorgente
+                            </a>
+
+                            <span th:unless="${table.idTable != null
+                                             and #strings.startsWith(table.idTable, 'http')}">
+                                Link non disponibile
+                            </span>
+                        </p>
+
+                        <!-- Colonne -->
+                        <div th:if="${table.columns != null and !#lists.isEmpty(table.columns)}">
+
+                            <h4 class="columns-heading">
+                                Colonne trovate
+                            </h4>
+
+                            <div th:each="column : ${table.columns}"
+                                 th:if="${column != null}"
+                                 class="column-result">
+
+                                <!-- Nome effettivo della colonna -->
+                                <h4 class="column-title"
+                                    th:text="${column.name != null and !#strings.isEmpty(column.name)
+                                              ? column.name
+                                              : 'Colonna ' + column.index}">
+                                    Nome colonna
+                                </h4>
+
+                                <!-- Indice e score -->
+                                <p class="column-metadata">
+                                    Indice:
+                                    <strong th:text="${column.index}">0</strong>
+
+                                    |
+
+                                    Score:
+                                    <strong th:text="${#numbers.formatDecimal(column.score, 1, 4)}">
+                                        0.0000
+                                    </strong>
+                                </p>
+
+                                <!-- Valori -->
+                                <p class="section-label">
+                                    Valori trovati
+                                </p>
+
+                                <div th:if="${column.values != null and !#lists.isEmpty(column.values)}"
+                                     class="values-container">
+
+                                    <span th:each="value : ${column.values}"
+                                          th:text="${value}"
+                                          class="value-item">
+                                    </span>
+
+                                </div>
+
+                                <p th:if="${column.values == null or #lists.isEmpty(column.values)}"
+                                   class="no-values-message">
+                                    Nessun valore disponibile.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Nessuna colonna -->
+                        <p th:if="${table.columns == null or #lists.isEmpty(table.columns)}"
+                           class="no-columns-message">
+                            Nessuna colonna disponibile.
+                        </p>
+
+                        <!-- Righe corrispondenti -->
+                        <div th:if="${table.matchingRows != null and !#lists.isEmpty(table.matchingRows)}"
+                             class="matching-section">
+
+                            <h3>Righe corrispondenti</h3>
+
+                            <table class="matching-table">
+
+                                <thead>
+                                    <tr>
+                                        <th th:each="header : ${table.headers}"
+                                            th:text="${header}">
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+
+                                    <tr th:each="row : ${table.matchingRows}"
+                                        th:if="${row != null}">
+
+                                        <td th:each="cell : ${row}"
+                                            th:text="${cell}">
+                                        </td>
+
+                                    </tr>
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </th:block>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </body>
-
 </html>

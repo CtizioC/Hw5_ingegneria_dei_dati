@@ -3,6 +3,7 @@ package hw5.homework5.search_engine;
 import java.io.IOException;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -17,8 +18,10 @@ import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
+import org.apache.lucene.index.MultiTerms;
 import org.apache.lucene.index.StoredFields;
 import org.apache.lucene.index.Term;
+import org.apache.lucene.index.Terms;
 import org.apache.lucene.queryparser.classic.ParseException;
 import org.apache.lucene.queryparser.classic.QueryParser;
 import org.apache.lucene.search.BooleanClause;
@@ -26,6 +29,7 @@ import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.ConstantScoreQuery;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.MatchAllDocsQuery;
+import org.apache.lucene.search.PhraseQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreDoc;
 import org.apache.lucene.search.TermQuery;
@@ -48,11 +52,8 @@ public class QueryInterrogator {
 - stringa
          */
         this.directory = FSDirectory.open(Paths.get(directoryIndici));
-        this.analyzer = // new KeywordAnalyzer();
-                CustomAnalyzer.builder()
-                        .withTokenizer("pattern",
-                                "pattern", "\"((?:[^\"\\\\]|\\\\.)*)\"",
-                                "group", "1")
+        this.analyzer = CustomAnalyzer.builder()
+                        .withTokenizer("letter")
                         .addTokenFilter("lowercase")
                         .build();
 
@@ -71,20 +72,24 @@ public class QueryInterrogator {
 
     // Stampa i risultati della ricerca sulla riga di comando
     public Map<String, List<ScoreTable>> interrogate(String queryTestuale) throws Exception {
-        /*
-- Chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi ogni
-- token viene aggiunto alla query
-         */
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        try (TokenStream ts = analyzer.tokenStream("contenuto", queryTestuale)) {
-            CharTermAttribute termAtt = ts.addAttribute(CharTermAttribute.class);
-            ts.reset(); // obbligatorio prima di incrementToken()
-            while (ts.incrementToken()) {
-                // elementiColonna.add(termAtt.toString());
-                TermQuery q = new TermQuery(new Term("contenuto", termAtt.toString()));
-                builder.add(new BooleanClause(q, BooleanClause.Occur.SHOULD));
+        List<String> parsed = parseQueryValues(queryTestuale);
+
+        if (!parsed.isEmpty()) {
+            Map<String, String> normalized = normalizza(parsed);
+            for (Map.Entry<String, String> entry : normalized.entrySet()) {
+                String key = entry.getKey();
+                Query valueQuery = buildTextQuery(entry.getValue());
+                if (key.startsWith("-")) {
+                    builder.add(valueQuery, BooleanClause.Occur.MUST_NOT);
+                } else if (key.startsWith("+")) {
+                    builder.add(valueQuery, BooleanClause.Occur.MUST);
+                } else {
+                    builder.add(valueQuery, BooleanClause.Occur.SHOULD);
+                }
             }
-            ts.end(); // obbligatorio dopo l'ultimo token
+        } else {
+            buildPlainTextQuery(queryTestuale, builder);
         }
 
         Query query = builder.build();
@@ -95,6 +100,7 @@ public class QueryInterrogator {
         risultati.put(queryTestuale, new ArrayList<>());
         for (ScoreDoc scoreDoc : hits.scoreDocs) {
             risultati.get(queryTestuale).add(getScore(storedFields, scoreDoc));
+            
            // getScore(storedFields, scoreDoc);
            }
          /*    Document doc = storedFields.document(scoreDoc.doc);
@@ -112,22 +118,68 @@ public class QueryInterrogator {
     }
 
     // Calcola il punteggio di una colonna rispetto alla query, stampando le informazioni della colonna e il punteggio
-    public ScoreTable getScore(StoredFields storedFields, ScoreDoc scoreDoc) throws IOException {
-            Document doc = storedFields.document(scoreDoc.doc);
+   
+public ScoreTable getScore(
+        StoredFields storedFields,
+        ScoreDoc scoreDoc) throws IOException {
 
-            System.out.println("-------------------------");
-            System.out.println("Colonna: ");
-            for (String s : doc.getValues("contenuto")) {
-                System.out.println(s);
-            }
-            System.out.println("Appartenente alla tabella: " + doc.get("id"));
-            System.out.println("Punteggio: " + scoreDoc.score);
-            ScoreTable scoreTable = new ScoreTable(doc.get("id"));
-            int column = doc.getField("colonna").numericValue().intValue();
-            scoreTable.addColumn(column, scoreDoc.score,
-                    java.util.Arrays.asList(doc.getValues("contenuto")));
-            return scoreTable;
+    Document doc = storedFields.document(scoreDoc.doc);
+
+    // ID effettivo della tabella DBpedia
+    String tableId = doc.get("id");
+
+    // Nome della tabella già memorizzato da indexParquet()
+    String tableName = doc.get("nomeTabella");
+
+    if (tableName == null || tableName.isBlank()) {
+        tableName = "Nome non disponibile";
     }
+
+    // Nome della colonna memorizzato da indexParquet()
+    String columnName = doc.get("nomeColonna");
+
+    int columnIndex = doc.getField("colonna")
+            .numericValue()
+            .intValue();
+
+    // Valori della colonna
+    List<String> values = Arrays.asList(
+            doc.getValues("contenuto")
+    );
+
+    // Crea ScoreTable
+    ScoreTable scoreTable = new ScoreTable(tableId);
+
+    scoreTable.setTableName(tableName);
+
+    scoreTable.addColumn(
+            columnIndex,
+            scoreDoc.score,
+            values
+    );
+
+    // Assegna il nome della colonna
+    if (!scoreTable.getColumns().isEmpty()) {
+
+        if (columnName == null
+                || columnName.isBlank()
+                || columnName.equalsIgnoreCase("column.name")) {
+
+            columnName = "Colonna " + columnIndex;
+        }
+
+        scoreTable.getColumns()
+                .get(0)
+                .setName(columnName);
+    }
+
+    // Debug
+    System.out.println("ID tabella: " + tableId);
+    System.out.println("Nome tabella: " + tableName);
+    System.out.println("Nome colonna: " + columnName);
+
+    return scoreTable;
+}
 
     // Rende la query dell'utente compatibile con Lucene, aggiungendo il prefisso
     // del campo e gestendo le virgolette.
@@ -164,6 +216,61 @@ public class QueryInterrogator {
         }
 
         return luceneQuery;
+    }
+
+    private Query buildTextQuery(String value) throws IOException {
+        List<String> terms = new ArrayList<>();
+        try (TokenStream ts = analyzer.tokenStream("contenuto", value)) {
+            CharTermAttribute termAtt = ts.addAttribute(CharTermAttribute.class);
+            ts.reset();
+            while (ts.incrementToken()) {
+                terms.add(termAtt.toString());
+            }
+            ts.end();
+        }
+        if (terms.isEmpty()) {
+            return new MatchAllDocsQuery();
+        }
+        if (terms.size() == 1) {
+            return new TermQuery(new Term("contenuto", terms.get(0)));
+        }
+
+        PhraseQuery.Builder phrase = new PhraseQuery.Builder();
+        for (int i = 0; i < terms.size(); i++) {
+            phrase.add(new Term("contenuto", terms.get(i)), i);
+        }
+        return phrase.build();
+    }
+
+    private void buildPlainTextQuery(String text, BooleanQuery.Builder builder) throws IOException {
+        String[] tokens = text == null ? new String[0]
+                : text.toLowerCase(Locale.ROOT).replace(",", " ").trim().split("\\s+");
+        if (tokens.length == 0) return;
+
+        boolean nextMust = false;
+        boolean nextNot = false;
+        for (String token : tokens) {
+            if (token.isBlank()) continue;
+            String upper = token.toUpperCase(Locale.ROOT);
+            if (upper.equals("AND")) {
+                nextMust = true;
+                nextNot = false;
+            } else if (upper.equals("OR")) {
+                nextMust = false;
+                nextNot = false;
+            } else if (upper.equals("NOT")) {
+                nextNot = true;
+                nextMust = false;
+            } else {
+                Query query = buildTextQuery(token);
+                BooleanClause.Occur occur = nextNot
+                        ? BooleanClause.Occur.MUST_NOT
+                        : (nextMust ? BooleanClause.Occur.MUST : BooleanClause.Occur.SHOULD);
+                builder.add(query, occur);
+                nextMust = false;
+                nextNot = false;
+            }
+        }
     }
 
     // Trasforma "t1 t2" in "campo:t1 campo:t2" (termini opzionali)
@@ -230,12 +337,21 @@ public class QueryInterrogator {
         List<String> values = new ArrayList<>();
         Matcher m = CELLA.matcher(input);
         boolean lastHadExplicitOp = false;
+        int previousEnd = -1;
 
         while (m.find()) {
             String op = m.group(1);
             String val = m.group(2);
             if (op == null) {
-                values.add(val);
+                boolean separatedByWhitespace = previousEnd >= 0
+                        && input.substring(previousEnd, m.start()).trim().isEmpty();
+                if (separatedByWhitespace && !values.isEmpty()) {
+                    int lastIdx = values.size() - 1;
+                    values.set(lastIdx, "+" + values.get(lastIdx).replaceFirst("^[-+]", ""));
+                    values.add("+" + val);
+                } else {
+                    values.add(val);
+                }
                 lastHadExplicitOp = false;
             } else {
                 String upperOp = op.trim().toUpperCase(Locale.ROOT);
@@ -252,6 +368,7 @@ public class QueryInterrogator {
                 }
                 lastHadExplicitOp = true;
             }
+            previousEnd = m.end();
         }
         return values;
     }
@@ -269,7 +386,9 @@ public class QueryInterrogator {
             }
             if (raw.isBlank()) continue;
 
-            String plainLower = raw.toLowerCase(Locale.ROOT);
+            String plainLower = normalizzaTesto(raw);
+            if (plainLower.isEmpty()) continue;
+            String originale = raw.trim().replaceAll("\\s+", " ");
             if ("-".equals(prefix)) {
                 m.remove(plainLower);
                 m.remove("+" + plainLower);
@@ -278,13 +397,24 @@ public class QueryInterrogator {
             } else if ("+".equals(prefix)) {
                 m.remove(plainLower);
             }
-            m.putIfAbsent(prefix + plainLower, raw);
+            m.putIfAbsent(prefix + plainLower, originale);
         }
         return m;
     }
 
+    /** Normalizzazione condivisa per valori indicizzati e chiavi di join. */
+    public static String normalizzaTesto(String value) {
+        if (value == null) return "";
+        return value.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+    }
+
     /** Top-k colonne per overlap esatto con l'insieme di valori della query. */
     public List<JoinableColumn> searchJoinable(Map<String, String> queryKeys, int k) throws IOException {
+        Terms exactTerms = MultiTerms.getTerms(reader, "contenuto_exact");
+        if (exactTerms == null) {
+            return searchJoinableLegacy(queryKeys, k);
+        }
+
         // Lucene limita le clausole (default 1024): alziamo il limite se la query è più grande
         IndexSearcher.setMaxClauseCount(Math.max(1024, queryKeys.size()));
 
@@ -293,14 +423,14 @@ public class QueryInterrogator {
 
         for (String key : queryKeys.keySet()) {
             if (key.startsWith("-")) {
-                b.add(new TermQuery(new Term("contenuto", key.substring(1))),
+                b.add(new TermQuery(new Term("contenuto_exact", key.substring(1))),
                       BooleanClause.Occur.MUST_NOT);
             } else if (key.startsWith("+")) {
-                b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto", key.substring(1)))),
+                b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto_exact", key.substring(1)))),
                       BooleanClause.Occur.MUST);
                 positiveCount++;
             } else {
-                b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto", key))),
+                b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto_exact", key))),
                       BooleanClause.Occur.SHOULD);
                 positiveCount++;
             }
@@ -324,6 +454,63 @@ public class QueryInterrogator {
                     overlap,
                     (double) overlap / denom));   // containment di Q in C
         }
+        return res;
+    }
+
+    /** Compatibilita con indici creati prima del campo contenuto_exact. */
+    private List<JoinableColumn> searchJoinableLegacy(Map<String, String> queryKeys, int k) throws IOException {
+        BooleanQuery.Builder b = new BooleanQuery.Builder();
+        int positiveCount = 0;
+
+        for (Map.Entry<String, String> entry : queryKeys.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue();
+            if (key.startsWith("-")) continue;
+            b.add(buildTextQuery(value), BooleanClause.Occur.SHOULD);
+            positiveCount++;
+        }
+
+        if (positiveCount == 0) {
+            b.add(new MatchAllDocsQuery(), BooleanClause.Occur.FILTER);
+        }
+
+        TopDocs hits = searcher.search(b.build(), Math.max(k, 10000));
+        StoredFields sf = searcher.storedFields();
+        List<String> positive = new ArrayList<>();
+        List<String> negative = new ArrayList<>();
+        for (Map.Entry<String, String> entry : queryKeys.entrySet()) {
+            String key = entry.getKey();
+            String normalized = normalizzaTesto(entry.getValue());
+            if (key.startsWith("-")) negative.add(normalized);
+            else positive.add(normalized);
+        }
+
+        List<JoinableColumn> res = new ArrayList<>();
+        for (ScoreDoc sd : hits.scoreDocs) {
+            Document d = sf.document(sd.doc);
+            List<String> values = java.util.Arrays.stream(d.getValues("contenuto"))
+                    .map(QueryInterrogator::normalizzaTesto)
+                    .toList();
+            if (values.stream().anyMatch(negative::contains)) continue;
+
+            int overlap = 0;
+            for (String value : positive) {
+                if (values.contains(value)) overlap++;
+            }
+            if (overlap == 0) continue;
+
+            res.add(new JoinableColumn(
+                    d.get("id"),
+                    d.getField("colonna").numericValue().intValue(),
+                    overlap,
+                    (double) overlap / Math.max(1, positiveCount)));
+        }
+
+        res.sort((left, right) -> {
+            int overlap = Integer.compare(right.overlap(), left.overlap());
+            return overlap != 0 ? overlap : Double.compare(right.containment(), left.containment());
+        });
+        if (res.size() > k) return new ArrayList<>(res.subList(0, k));
         return res;
     }
 }
