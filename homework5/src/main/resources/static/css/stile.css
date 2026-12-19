@@ -1072,3 +1072,53 @@ summary {
     padding: 2px 4px;
     border-radius: 4px;
 }
+
+
+
+
+.values-table-container {
+    width: 100%;
+    margin-top: 0.8rem;
+    overflow-x: auto;
+}
+
+.values-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    background-color: white;
+}
+
+.values-table th {
+    padding: 12px;
+    background-color: #e8f1f3;
+    color: #075b65;
+    border: 1px solid #d5e3e5;
+    font-weight: bold;
+}
+
+.values-table td {
+    padding: 12px;
+    border: 1px solid #d5e3e5;
+    color: #40575b;
+    overflow-wrap: anywhere;
+}
+
+.values-table tbody tr:nth-child(odd) {
+    background-color: #f7fafa;
+}
+
+.values-table tbody tr:nth-child(even) {
+    background-color: white;
+}
+
+.values-table tbody tr:hover {
+    background-color: #e8f1f3;
+}
+
+
+.search-highlight-cell {
+    background-color: #fff176 !important;
+    color: #333 !important;
+    font-weight: bold;
+}
