@@ -1064,3 +1064,11 @@ summary {
     }
 
 }
+/* Evidenziazione delle parole cercate */
+.search-highlight {
+    background-color: #fff176;
+    color: #333;
+    font-weight: bold;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
