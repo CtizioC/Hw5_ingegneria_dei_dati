@@ -38,3 +38,4 @@ src/main/resources/application.properties
 /homework5/directoryIndici/*
 /indici/*
 /homework5/no_duplicates.parquet
+directoryIndici

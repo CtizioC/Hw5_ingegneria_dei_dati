@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -204,7 +204,7 @@ public class JoinTableBuilder {
                 if (chiave == null) continue;
 
                 String originale = queryKeys.get(
-                        chiave.toLowerCase(Locale.ROOT)
+                        QueryInterrogator.normalizzaTesto(chiave)
                 );
 
                 if (originale == null) continue;
@@ -266,6 +266,42 @@ public class JoinTableBuilder {
             Map<String, List<Map<Integer, String>>> indice
     ) {}
 
+    /** Normalizza le chiavi di join senza alterarne il prefisso booleano. */
+    public static Map<String, String> normalizzaChiaviJoin(Map<String, String> keys) {
+        Map<String, String> normalized = new LinkedHashMap<>();
+        if (keys == null) return normalized;
+
+        Set<String> excluded = new HashSet<>();
+        for (Map.Entry<String, String> entry : keys.entrySet()) {
+            String rawKey = entry.getKey() == null ? "" : entry.getKey().trim();
+            if (rawKey.startsWith("-")) {
+                String normalizedKey =
+                        QueryInterrogator.normalizzaTesto(rawKey.substring(1));
+                if (!normalizedKey.isEmpty()) excluded.add(normalizedKey);
+            }
+        }
+
+        for (Map.Entry<String, String> entry : keys.entrySet()) {
+            String key = entry.getKey();
+            if (key == null) continue;
+
+            String rawKey = key.trim();
+            if (rawKey.startsWith("+") || rawKey.startsWith("-")) {
+                rawKey = rawKey.substring(1);
+            }
+
+            String normalizedKey = QueryInterrogator.normalizzaTesto(rawKey);
+            if (normalizedKey.isEmpty()) continue;
+            if (excluded.contains(normalizedKey)) continue;
+
+            String value = entry.getValue();
+            if (value == null || value.isBlank()) continue;
+            normalized.put(normalizedKey,
+                    value.trim().replaceAll("\\s+", " "));
+        }
+        return normalized;
+    }
+
     public Path exportUnica(
             List<JoinableColumn> candidati,
             Map<String, String> queryKeys,
@@ -311,7 +347,7 @@ public class JoinTableBuilder {
                 if (v == null) continue;
 
                 indice.computeIfAbsent(
-                        v.toLowerCase(Locale.ROOT),
+                        QueryInterrogator.normalizzaTesto(v),
                         k -> new ArrayList<>()
                 ).add(riga);
             }
@@ -678,7 +714,7 @@ public Path exportJoinCompleto(
                                 k++,
                                 valore == null
                                         ? null
-                                        : valore.toLowerCase(Locale.ROOT)
+                                        : QueryInterrogator.normalizzaTesto(valore)
                         );
                     }
 

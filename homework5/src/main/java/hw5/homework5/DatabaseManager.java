@@ -36,4 +36,5 @@ public class DatabaseManager {
     public void close() throws SQLException {
         connection.close();
     }
+
 }
