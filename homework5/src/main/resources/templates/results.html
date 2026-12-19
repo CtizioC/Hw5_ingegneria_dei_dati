@@ -24,7 +24,8 @@
 
         <h2>Risultati della ricerca</h2>
 
-        <div class="results-container">
+        <div class="results-container"
+             th:attr="data-query=${query}">
 
             <div th:replace="~{fragments.html :: searchBar}"></div>
 
@@ -191,6 +192,125 @@
         </div>
 
     </div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const container = document.querySelector(".results-container");
+    const results = document.querySelector(".tables-container");
+
+    if (!container || !results) {
+        console.error("Contenitore dei risultati non trovato.");
+        return;
+    }
+
+    const query = container.getAttribute("data-query");
+
+    if (!query || !query.trim()) {
+        console.warn("Query di ricerca vuota o non disponibile.");
+        return;
+    }
+
+    console.log("Query da evidenziare:", query);
+
+    // Rimuove le virgolette e divide la query in parole
+    const words = query
+        .replace(/["']/g, "")
+        .trim()
+        .split(/\s+/)
+        .filter(word => word.length > 0);
+
+    // Prepara le parole per la ricerca
+    const escapedWords = words
+        .sort((a, b) => b.length - a.length)
+        .map(word =>
+            word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        );
+
+    if (escapedWords.length === 0) return;
+
+    // Cerca esclusivamente parole intere
+    const regex = new RegExp(
+        "(^|[^\\p{L}\\p{N}_])(" +
+        escapedWords.join("|") +
+        ")(?=$|[^\\p{L}\\p{N}_])",
+        "giu"
+    );
+
+    const walker = document.createTreeWalker(
+        results,
+        NodeFilter.SHOW_TEXT,
+        {
+            acceptNode: function (node) {
+                const parent = node.parentElement;
+
+                if (!parent || !node.textContent.trim()) {
+                    return NodeFilter.FILTER_REJECT;
+                }
+
+                if (parent.closest("script, style, textarea, input, mark")) {
+                    return NodeFilter.FILTER_REJECT;
+                }
+
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        }
+    );
+
+    const nodes = [];
+
+    while (walker.nextNode()) {
+        nodes.push(walker.currentNode);
+    }
+
+    let highlightedCount = 0;
+
+    nodes.forEach(function (node) {
+
+        const text = node.textContent;
+        const fragment = document.createDocumentFragment();
+
+        let lastIndex = 0;
+        let match;
+
+        regex.lastIndex = 0;
+
+        while ((match = regex.exec(text)) !== null) {
+
+            const prefix = match[1];
+            const matchedWord = match[2];
+
+            const start = match.index;
+            const wordStart = start + prefix.length;
+            const wordEnd = wordStart + matchedWord.length;
+
+            fragment.appendChild(
+                document.createTextNode(text.substring(lastIndex, wordStart))
+            );
+
+            const mark = document.createElement("mark");
+            mark.className = "search-highlight";
+            mark.textContent = matchedWord;
+
+            fragment.appendChild(mark);
+
+            lastIndex = wordEnd;
+            highlightedCount++;
+        }
+
+        if (lastIndex === 0) return;
+
+        fragment.appendChild(
+            document.createTextNode(text.substring(lastIndex))
+        );
+
+        node.parentNode.replaceChild(fragment, node);
+    });
+
+    console.log("Corrispondenze evidenziate:", highlightedCount);
+});
+</script>
 
 </body>
 </html>
