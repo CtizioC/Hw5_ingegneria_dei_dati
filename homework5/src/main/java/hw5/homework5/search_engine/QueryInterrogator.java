@@ -44,8 +44,8 @@ public class QueryInterrogator {
 
     public QueryInterrogator(String directoryIndici) throws ParseException, IOException {
         /*
-- Fa una ricerca sugli indici della directory che è passata al costruttore come
-- stringa
+         * - Fa una ricerca sugli indici della directory che è passata al costruttore
+         * come stringa
          */
         this.directory = FSDirectory.open(Paths.get(directoryIndici));
         this.analyzer = // new KeywordAnalyzer();
@@ -58,7 +58,7 @@ public class QueryInterrogator {
 
         this.reader = DirectoryReader.open(this.directory);
         System.out.println("Leggo indice da: " + Paths.get(directoryIndici).toAbsolutePath()
-        + " | numDocs=" + reader.numDocs());
+                + " | numDocs=" + reader.numDocs());
         this.searcher = new IndexSearcher(reader);
     }
 
@@ -72,8 +72,8 @@ public class QueryInterrogator {
     // Stampa i risultati della ricerca sulla riga di comando
     public Map<String, List<ScoreTable>> interrogate(String queryTestuale) throws Exception {
         /*
-- Chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi ogni
-- token viene aggiunto alla query
+         * - Chiedo all'analyzer di tokenizzare la stringa di input dell'utente, poi
+         * ogni token viene aggiunto alla query
          */
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         try (TokenStream ts = analyzer.tokenStream("contenuto", queryTestuale)) {
@@ -90,43 +90,47 @@ public class QueryInterrogator {
         Query query = builder.build();
         TopDocs hits = searcher.search(query, 10);
         StoredFields storedFields = searcher.storedFields();
-        System.out.println(query + "\n\nNumero di documenti trovati: " + hits.totalHits.value());
+        System.out.println();
+        System.out.println(query + "\nNumero di documenti trovati: " + hits.totalHits.value());
         Map<String, List<ScoreTable>> risultati = new LinkedHashMap<>();
         risultati.put(queryTestuale, new ArrayList<>());
         for (ScoreDoc scoreDoc : hits.scoreDocs) {
             risultati.get(queryTestuale).add(getScore(storedFields, scoreDoc));
-           // getScore(storedFields, scoreDoc);
-           }
-         /*    Document doc = storedFields.document(scoreDoc.doc);
-
-            System.out.println("-------------------------");
-            System.out.println("Colonna: ");
-            for (String s : doc.getValues("contenuto")) {
-                System.out.println(s);
-            }
-            System.out.println("Appartenente alla tabella: " + doc.get("id"));
-            System.out.println("Punteggio: " + scoreDoc.score);
-        }*/
+            // getScore(storedFields, scoreDoc);
+        }
+        /*
+         * Document doc = storedFields.document(scoreDoc.doc);
+         * 
+         * System.out.println("-------------------------");
+         * System.out.println("Colonna: ");
+         * for (String s : doc.getValues("contenuto")) {
+         * System.out.println(s);
+         * }
+         * System.out.println("Appartenente alla tabella: " + doc.get("id"));
+         * System.out.println("Punteggio: " + scoreDoc.score);
+         * }
+         */
         // return hits.totalHits.value();
         return risultati;
     }
 
-    // Calcola il punteggio di una colonna rispetto alla query, stampando le informazioni della colonna e il punteggio
+    // Calcola il punteggio di una colonna rispetto alla query, stampando le
+    // informazioni della colonna e il punteggio
     public ScoreTable getScore(StoredFields storedFields, ScoreDoc scoreDoc) throws IOException {
-            Document doc = storedFields.document(scoreDoc.doc);
+        Document doc = storedFields.document(scoreDoc.doc);
 
-            System.out.println("-------------------------");
-            System.out.println("Colonna: ");
-            for (String s : doc.getValues("contenuto")) {
-                System.out.println(s);
-            }
-            System.out.println("Appartenente alla tabella: " + doc.get("id"));
-            System.out.println("Punteggio: " + scoreDoc.score);
-            ScoreTable scoreTable = new ScoreTable(doc.get("id"));
-            int column = doc.getField("colonna").numericValue().intValue();
-            scoreTable.addColumn(column, scoreDoc.score,
-                    java.util.Arrays.asList(doc.getValues("contenuto")));
-            return scoreTable;
+        System.out.println("-------------------------");
+        System.out.println("Colonna: ");
+        for (String s : doc.getValues("contenuto")) {
+            System.out.println(s);
+        }
+        System.out.println("Appartenente alla tabella: " + doc.get("id"));
+        System.out.println("Punteggio: " + scoreDoc.score);
+        ScoreTable scoreTable = new ScoreTable(doc.get("id"));
+        int column = doc.getField("colonna").numericValue().intValue();
+        scoreTable.addColumn(column, scoreDoc.score,
+                java.util.Arrays.asList(doc.getValues("contenuto")));
+        return scoreTable;
     }
 
     // Rende la query dell'utente compatibile con Lucene, aggiungendo il prefisso
@@ -189,16 +193,21 @@ public class QueryInterrogator {
             reader = null;
         }
         try {
-            if (directory != null) directory.close();
+            if (directory != null)
+                directory.close();
         } catch (IOException e) {
-            if (closeError == null) closeError = e;
-            else closeError.addSuppressed(e);
+            if (closeError == null)
+                closeError = e;
+            else
+                closeError.addSuppressed(e);
         } finally {
             directory = null;
         }
-        if (analyzer != null) analyzer.close();
+        if (analyzer != null)
+            analyzer.close();
         analyzer = null;
-        if (closeError != null) throw new IllegalStateException("Errore durante la chiusura dell'indice Lucene", closeError);
+        if (closeError != null)
+            throw new IllegalStateException("Errore durante la chiusura dell'indice Lucene", closeError);
     }
 
     /* Getter e Setter */
@@ -219,13 +228,17 @@ public class QueryInterrogator {
         this.searcher = searcher;
     }
 
-    public record JoinableColumn(String tableId, int column, int overlap, double containment) {}
+    public record JoinableColumn(String tableId, int column, int overlap, double containment) {
+    }
 
     private static final Pattern CELLA = Pattern.compile(
             "(?:(\\+|-|\\bAND\\s+NOT\\b|\\bAND\\b|\\bOR\\b|\\bNOT\\b)\\s*)?\"((?:[^\"\\\\]|\\\\.)*)\"",
             Pattern.CASE_INSENSITIVE);
 
-    /** Estrae i valori tra virgolette e gli eventuali operatori booleani (+, -, AND, OR, NOT) dalla riga digitata dall'utente. */
+    /*
+     * Estrae i valori tra virgolette e gli eventuali operatori booleani (+, -, AND,
+     * OR, NOT) dalla riga digitata dall'utente.
+     */
     public List<String> parseQueryValues(String input) {
         List<String> values = new ArrayList<>();
         Matcher m = CELLA.matcher(input);
@@ -256,18 +269,23 @@ public class QueryInterrogator {
         return values;
     }
 
-    /** chiave normalizzata (come nell'indice) -> valore originale; deduplica e scarta i vuoti. */
+    /*
+     * chiave normalizzata (come nell'indice) -> valore originale; deduplica e
+     * scarta i vuoti.
+     */
     public Map<String, String> normalizza(List<String> values) {
         Map<String, String> m = new LinkedHashMap<>();
         for (String v : values) {
-            if (v == null || v.isBlank()) continue;
+            if (v == null || v.isBlank())
+                continue;
             String prefix = "";
             String raw = v;
             if (v.startsWith("+") || v.startsWith("-")) {
                 prefix = v.substring(0, 1);
                 raw = v.substring(1);
             }
-            if (raw.isBlank()) continue;
+            if (raw.isBlank())
+                continue;
 
             String plainLower = raw.toLowerCase(Locale.ROOT);
             if ("-".equals(prefix)) {
@@ -283,9 +301,9 @@ public class QueryInterrogator {
         return m;
     }
 
-    /** Top-k colonne per overlap esatto con l'insieme di valori della query. */
+    /* Top-k colonne per overlap esatto con l'insieme di valori della query. */
     public List<JoinableColumn> searchJoinable(Map<String, String> queryKeys, int k) throws IOException {
-        // Lucene limita le clausole (default 1024): alziamo il limite se la query è più grande
+        // Lucene limita le clausole (default 1024) quindi alziamo il limite
         IndexSearcher.setMaxClauseCount(Math.max(1024, queryKeys.size()));
 
         BooleanQuery.Builder b = new BooleanQuery.Builder();
@@ -294,14 +312,14 @@ public class QueryInterrogator {
         for (String key : queryKeys.keySet()) {
             if (key.startsWith("-")) {
                 b.add(new TermQuery(new Term("contenuto", key.substring(1))),
-                      BooleanClause.Occur.MUST_NOT);
+                        BooleanClause.Occur.MUST_NOT);
             } else if (key.startsWith("+")) {
                 b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto", key.substring(1)))),
-                      BooleanClause.Occur.MUST);
+                        BooleanClause.Occur.MUST);
                 positiveCount++;
             } else {
                 b.add(new ConstantScoreQuery(new TermQuery(new Term("contenuto", key))),
-                      BooleanClause.Occur.SHOULD);
+                        BooleanClause.Occur.SHOULD);
                 positiveCount++;
             }
         }
@@ -317,12 +335,12 @@ public class QueryInterrogator {
         List<JoinableColumn> res = new ArrayList<>();
         for (ScoreDoc sd : hits.scoreDocs) {
             Document d = sf.document(sd.doc);
-            int overlap = Math.round(sd.score);   // somma di 1.0 per ogni termine in comune
+            int overlap = Math.round(sd.score); // somma di 1.0 per ogni termine in comune
             res.add(new JoinableColumn(
                     d.get("id"),
                     d.getField("colonna").numericValue().intValue(),
                     overlap,
-                    (double) overlap / denom));   // containment di Q in C
+                    (double) overlap / denom)); // containment di Q in C
         }
         return res;
     }

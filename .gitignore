@@ -1,5 +1,11 @@
+### VS Code ###
+.vscode/
+src/main/resources/application.properties
+/homework5/directoryIndici/*
+/indici/*
+homework5/no_duplicates.parquet
+homework5/tables.parquet
 homework5/dataset_prova.json
-homework5/directoryIndici
 
 README.md
 target/
@@ -31,10 +37,3 @@ target/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-src/main/resources/application.properties
-/homework5/directoryIndici/*
-/indici/*
-/homework5/no_duplicates.parquet
