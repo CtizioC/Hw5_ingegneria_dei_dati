@@ -1,8 +1,7 @@
 ### VS Code ###
 .vscode/
 src/main/resources/application.properties
-/homework5/directoryIndici/*
-/indici/*
+directoryIndici/*
 homework5/dataset_prova.json
 homework5/tables.parquet
 homework5/no_duplicates.parquet

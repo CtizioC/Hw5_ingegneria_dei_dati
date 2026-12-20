@@ -868,257 +868,262 @@ summary {
 
 /* Contenitore generale dei risultati */
 .results-container {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    margin-bottom: 3rem;
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	margin-bottom: 3rem;
 }
 
 /* Messaggio di errore */
 .error-message {
-    padding: 1rem;
-    background-color: #ffecec;
-    border: 1px solid #e5aaaa;
-    border-radius: 8px;
-    color: #a00000;
+	padding: 1rem;
+	background-color: #ffecec;
+	border: 1px solid #e5aaaa;
+	border-radius: 8px;
+	color: #a00000;
 }
 
 /* Nessun risultato */
 .no-results {
-    padding: 1.5rem;
-    background-color: #f7fafa;
-    border-radius: 10px;
-    border: 1px solid #ddd;
+	padding: 1.5rem;
+	background-color: #f7fafa;
+	border-radius: 10px;
+	border: 1px solid #ddd;
 }
 
 /* Contenitore delle tabelle */
 .tables-container {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
 }
 
 /* Singola tabella */
 .table-result {
-    background-color: white;
-    border: 1px solid #ddd;
-    border-radius: 12px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-    overflow-x: auto;
+	background-color: white;
+	border: 1px solid #ddd;
+	border-radius: 12px;
+	padding: 1.5rem;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+	overflow-x: auto;
 }
 
 /* Titolo tabella */
 .table-title {
-    color: #075b65;
-    margin-top: 0;
-    margin-bottom: 1rem;
+	color: #075b65;
+	margin-top: 0;
+	margin-bottom: 1rem;
 }
 
 /* Informazioni tabella */
 .table-info {
-    color: #666;
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
-    overflow-wrap: anywhere;
+	color: #666;
+	font-size: 0.9rem;
+	margin-bottom: 0.5rem;
+	overflow-wrap: anywhere;
 }
 
 /* Link sorgente */
 .table-info a {
-    color: #008f83;
-    text-decoration: none;
-    overflow-wrap: anywhere;
+	color: #008f83;
+	text-decoration: none;
+	overflow-wrap: anywhere;
 }
 
 .table-info a:hover {
-    text-decoration: underline;
+	text-decoration: underline;
 }
 
 /* Titolo sezione colonne */
 .columns-heading {
-    color: #075b65;
-    margin-bottom: 0.8rem;
+	color: #075b65;
+	margin-bottom: 0.8rem;
 }
 
 /* Singola colonna */
 .column-result {
-    margin-top: 1rem;
-    margin-bottom: 1.5rem;
-    padding: 1rem;
-    background-color: #f7fafa;
-    border: 1px solid #e1ebed;
-    border-radius: 9px;
+	margin-top: 1.5rem;
+	margin-bottom: 1.5rem;
+	padding: 1rem;
+	background-color: #f7fafa;
+	border: 1px solid #e1ebed;
+	border-radius: 9px;
 }
 
 /* Nome colonna */
 .column-title {
-    color: #075b65;
-    font-size: 1.05rem;
-    margin-top: 0;
-    margin-bottom: 0.7rem;
+	color: #075b65;
+	font-size: 1.05rem;
+	margin-top: 0;
+	margin-bottom: 0.7rem;
 }
 
 /* Indice e score */
 .column-metadata {
-    color: #829397;
-    font-size: 0.85rem;
-    margin-bottom: 0.8rem;
+	color: #829397;
+	font-size: 0.85rem;
+	margin-bottom: 0.8rem;
 }
 
 /* Etichetta valori */
 .section-label {
-    color: #075b65;
-    font-weight: bold;
-    margin-bottom: 0.5rem;
+	color: #075b65;
+	font-weight: bold;
+	margin-bottom: 0.5rem;
 }
 
 /* Contenitore dei valori */
 .values-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.5rem;
 }
 
 /* Singolo valore */
 .value-item {
-    display: inline-block;
-    padding: 0.45rem 0.75rem;
-    background-color: white;
-    border: 1px solid #d5e3e5;
-    border-radius: 6px;
-    color: #40575b;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    max-width: 100%;
+	display: inline-block;
+	padding: 0.45rem 0.75rem;
+	background-color: white;
+	border: 1px solid #d5e3e5;
+	border-radius: 6px;
+	color: #40575b;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+	max-width: 100%;
 }
 
 /* Nessun valore disponibile */
 .no-values-message,
 .no-columns-message {
-    color: #999;
-    font-style: italic;
-    font-size: 0.9rem;
+	color: #999;
+	font-style: italic;
+	font-size: 0.9rem;
 }
 
 /* Sezione righe corrispondenti */
 .matching-section {
-    margin-top: 1.5rem;
-    overflow-x: auto;
+	margin-top: 1.5rem;
+	overflow-x: auto;
 }
 
 .matching-section h3 {
-    color: #075b65;
-    font-size: 19px;
-    margin-bottom: 12px;
+	color: #075b65;
+	font-size: 19px;
+	margin-bottom: 12px;
 }
 
 /* Tabella delle righe */
 .matching-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    min-width: 500px;
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+	min-width: 500px;
 }
 
 /* Intestazioni */
 .matching-table th {
-    padding: 12px;
-    border: 1px solid #ddd;
-    background-color: #e8f1f3;
-    color: #075b65;
-    font-weight: bold;
+	padding: 12px;
+	border: 1px solid #ddd;
+	background-color: #e8f1f3;
+	color: #075b65;
+	font-weight: bold;
 }
 
 /* Celle */
 .matching-table td {
-    padding: 12px;
-    border: 1px solid #ddd;
-    vertical-align: top;
-    overflow-wrap: anywhere;
+	padding: 12px;
+	border: 1px solid #ddd;
+	vertical-align: top;
+	overflow-wrap: anywhere;
 }
 
 /* Righe alternate */
 .matching-table tbody tr:nth-child(odd) {
-    background-color: #f7fafa;
+	background-color: #f7fafa;
 }
 
 .matching-table tbody tr:nth-child(even) {
-    background-color: white;
+	background-color: white;
 }
 
 /* Adattamento dispositivi mobili */
 @media (max-width: 600px) {
 
-    .table-result {
-        padding: 1rem;
-    }
+	.table-result {
+		padding: 1rem;
+	}
 
-    .column-result {
-        padding: 0.8rem;
-    }
+	.column-result {
+		padding: 0.8rem;
+	}
 
-    .value-item {
-        font-size: 0.85rem;
-    }
+	.value-item {
+		font-size: 0.85rem;
+	}
 
 }
+
 /* Evidenziazione delle parole cercate */
 .search-highlight {
-    background-color: #fff176;
-    color: #333;
-    font-weight: bold;
-    padding: 2px 4px;
-    border-radius: 4px;
+	background-color: #fff176;
+	color: #333;
+	font-weight: bold;
+	padding: 2px 4px;
+	border-radius: 4px;
 }
 
 
 
 
 .values-table-container {
-    width: 100%;
-    margin-top: 0.8rem;
-    overflow-x: auto;
+	width: 100%;
+	margin-top: 0.8rem;
+	overflow-x: auto;
 }
 
 .values-table {
-    width: 100%;
-    border-collapse: collapse;
-    text-align: left;
-    background-color: white;
+	width: 100%;
+	border-collapse: collapse;
+	text-align: left;
+	background-color: white;
 }
 
 .values-table th {
-    padding: 12px;
-    background-color: #e8f1f3;
-    color: #075b65;
-    border: 1px solid #d5e3e5;
-    font-weight: bold;
+	padding: 12px;
+	background-color: #e8f1f3;
+	color: #075b65;
+	border: 1px solid #d5e3e5;
+	font-weight: bold;
 }
 
 .values-table td {
-    padding: 12px;
-    border: 1px solid #d5e3e5;
-    color: #40575b;
-    overflow-wrap: anywhere;
+	padding: 12px;
+	border: 1px solid #d5e3e5;
+	color: #40575b;
+	overflow-wrap: anywhere;
 }
 
 .values-table tbody tr:nth-child(odd) {
-    background-color: #f7fafa;
+	background-color: #f7fafa;
 }
 
 .values-table tbody tr:nth-child(even) {
-    background-color: white;
+	background-color: white;
 }
 
 .values-table tbody tr:hover {
-    background-color: #e8f1f3;
+	background-color: #e8f1f3;
 }
 
 
 .search-highlight-cell {
-    background-color: #fff176 !important;
-    color: #333 !important;
-    font-weight: bold;
+	background-color: #fff176 !important;
+	color: #333 !important;
+	font-weight: bold;
+}
+
+.values-table tbody tr:hover td.search-highlight-cell {
+	background-color: #e6d84f !important;
 }

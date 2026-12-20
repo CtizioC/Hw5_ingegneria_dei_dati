@@ -57,7 +57,7 @@
     border-radius: var(--border-radius); font-size: 1rem;
     background: white; color: black;">
 
-				<!-- Pulsante impostazioni
+				<!-- Pulsante impostazioni -->
 				<details style="position: relative;">
 
 					<summary class="btn" style="list-style: none; cursor: pointer;
@@ -71,13 +71,11 @@
                             padding: 1rem; border-radius: var(--border-radius);
                             box-shadow: var(--shadow); width: 180px;">
 
-						<label for="field" style="display: block; margin-bottom: 0.5rem;">
+						<!--label for="field" style="display: block; margin-bottom: 0.5rem;">
 							Cerca in:
 						</label>
-
 						<select name="field" id="field" style="width: 100%; padding: 0.5rem;
                             border-radius: var(--border-radius);">
-
 							<option value="nome"
 								th:selected="${param.field != null and param.field[0] == 'nome'}">
 								Nome articolo
@@ -92,10 +90,18 @@
 								th:selected="${param.field != null and param.field[0] == 'abstract'}">
 								Abstract
 							</option>
-
-						</select>
+						</select-->
+						<form th:action="@{/search/join}" method="get"
+							style="margin-top: 0.75rem; text-align: center;">
+							<input type="hidden" name="query" th:value="${query}" />
+							<input type="hidden" name="maxCandidates" value="5" />
+							<button type="submit" class="btn"
+								th:disabled="${param.query == null or #strings.isEmpty(param.query[0])}">
+								Effettua Join
+							</button>
+						</form>
 					</div>
-				</details-->
+				</details>
 
 				<!-- Pulsante ricerca -->
 				<button type="submit" class="btn" title="Cerca">
@@ -104,13 +110,6 @@
 
 			</div>
 		</form>
-		<!--<form th:action="@{/join}" method="get" style="margin-top: 0.75rem; text-align: center;">
-			<input type="hidden" name="query" th:value="${query}" />
-			<input type="hidden" name="maxCandidates" value="5" />
-			<button type="submit" class="btn" th:disabled="${param.query == null or #strings.isEmpty(param.query[0])}">
-				Genera tabella join
-			</button>
-		</form>-->
 	</div>
 </body>
 

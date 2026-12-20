@@ -18,6 +18,7 @@ import org.apache.lucene.analysis.tokenattributes.CharTermAttribute;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.DirectoryReader;
 import org.apache.lucene.index.IndexReader;
+import org.apache.lucene.index.IndexableField;
 import org.apache.lucene.index.MultiTerms;
 import org.apache.lucene.index.StoredFields;
 import org.apache.lucene.index.Term;
@@ -136,12 +137,13 @@ public class QueryInterrogator {
             tableName = "Nome non disponibile";
         }
 
-        // Nome della colonna memorizzato da indexParquet()
         String columnName = doc.get("nomeColonna");
 
-        int columnIndex = doc.getField("colonna")
-                .numericValue()
-                .intValue();
+        // TODO Non necessario
+        int columnIndex = -1;
+        IndexableField field = doc.getField("colonna");
+        if (field != null)
+            columnIndex = field.numericValue().intValue();
 
         // Valori della colonna
         List<String> values = Arrays.asList(

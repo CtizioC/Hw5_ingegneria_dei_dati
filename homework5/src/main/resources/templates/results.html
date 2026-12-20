@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="it" xmlns:th="http://www.thymeleaf.org">
 
@@ -10,8 +9,7 @@
 
     <link rel="stylesheet" th:href="@{/css/stile.css}" />
 
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <meta name="theme-color" content="#00ad90">
 </head>
@@ -21,241 +19,182 @@
     <div th:replace="~{fragments.html :: siteHeader}"></div>
 
     <div class="main-container">
-
         <h2>Risultati della ricerca</h2>
-
-        <div class="results-container"
-             th:attr="data-query=${query}">
-
+        <div class="results-container" th:attr="data-query=${query}">
             <div th:replace="~{fragments.html :: searchBar}"></div>
 
             <!-- Messaggio di errore -->
             <div th:if="${error != null}" class="error-message">
                 <p th:text="${error}"></p>
             </div>
-
-            <!-- Nessun risultato -->
-            <div th:if="${joinableTables == null or #lists.isEmpty(joinableTables)}"
-                 class="no-results">
-                <p>Nessuna tabella trovata.</p>
+            <div th:if="${joinableTables == null or #lists.isEmpty(joinableTables)}" class="no-results">
+                <p>Nessuna tabella disponibile.</p>
             </div>
 
             <!-- Risultati -->
-            <div th:if="${joinableTables != null and !#lists.isEmpty(joinableTables)}"
-                 class="tables-container">
-
+            <div th:if="${joinableTables != null and !#lists.isEmpty(joinableTables)}" class="tables-container">
                 <th:block th:each="table : ${joinableTables}">
-
                     <div th:if="${table != null}" class="table-result">
 
                         <!-- Nome tabella -->
-                        <h3 class="table-title"
-                            th:text="${table.tableName != null and !#strings.isEmpty(table.tableName)
+                        <h3 class="table-title" th:text="${table.tableName != null and !#strings.isEmpty(table.tableName)
                                       ? 'Tabella ' + table.tableName
                                       : 'Tabella senza nome'}">
                         </h3>
 
-                        <!-- ID tabella -->
-                        <!-- Link alla pagina Wikipedia -->
-<p class="table-info"
-   th:if="${table.idTable != null
-           and #strings.contains(table.idTable, '/resource/')}"
-   th:with="titoloWikipedia=${#strings.substringBefore(
-       #strings.substringAfter(table.idTable, '/resource/'), '?')}">
-
-    Pagina Wikipedia:
-
-    <a th:href="|https://en.wikipedia.org/wiki/${titoloWikipedia}|"
-       target="_blank"
-       rel="noopener noreferrer">
-        Apri pagina Wikipedia
-    </a>
-</p>
-
                         <!-- Link sorgente -->
                         <p class="table-info">
-                            Link sorgente:
+                            Link sorgente
 
                             <a th:if="${table.idTable != null
-                                      and #strings.startsWith(table.idTable, 'http')}"
-                               th:href="${table.idTable}"
-                               th:text="${table.idTable}"
-                               target="_blank"
-                               rel="noopener noreferrer">
+                                                              and #strings.startsWith(table.idTable, 'http')}"
+                                th:href="${table.idTable}" th:text="${table.idTable}" target="_blank"
+                                rel="noopener noreferrer">
                                 Apri sorgente
                             </a>
 
                             <span th:unless="${table.idTable != null
-                                             and #strings.startsWith(table.idTable, 'http')}">
+                                                                     and #strings.startsWith(table.idTable, 'http')}">
                                 Link non disponibile
                             </span>
                         </p>
 
+                        <!-- Link alla pagina Wikipedia -->
+                        <p class="table-info" th:if="${table.idTable != null
+           and #strings.contains(table.idTable, '/resource/')}" th:with="titoloWikipedia=${#strings.substringBefore(
+       #strings.substringAfter(table.idTable, '/resource/'), '?')}">
+                            Pagina Wikipedia
+
+                            <a th:href="|https://en.wikipedia.org/wiki/${titoloWikipedia}|" target="_blank"
+                                rel="noopener noreferrer">
+                                Apri pagina Wikipedia
+                            </a>
+                        </p>
+
                         <!-- Colonne -->
                         <div th:if="${table.columns != null and !#lists.isEmpty(table.columns)}">
-
-                            <h4 class="columns-heading">
-                                Colonne trovate
-                            </h4>
-
-                            <div th:each="column : ${table.columns}"
-                                 th:if="${column != null}"
-                                 class="column-result">
-
-                                <!-- Nome effettivo della colonna -->
-                                <h4 class="column-title"
-                                    th:text="${column.name != null and !#strings.isEmpty(column.name)
-                                              ? column.name
-                                              : 'Colonna ' + column.index}">
-                                    Nome colonna
-                                </h4>
-
-                                <!-- Indice e score -->
-                                <p class="column-metadata">
-                                    Indice:
-                                    <strong th:text="${column.index}">0</strong>
-
-                                    |
-
-                                    Score:
-                                    <strong th:text="${#numbers.formatDecimal(column.score, 1, 4)}">
-                                        0.0000
-                                    </strong>
-                                </p>
-
-                                <!-- Valori -->
-                                <p class="section-label">
-                                    Valori trovati
-                                </p>
+                            <div th:each="column : ${table.columns}" th:if="${column != null}" class="column-result">
+                                <div style="display: flex; align-items: center; gap: 2rem;">
+                                    <h4 class="column-title">
+                                        Valori trovati
+                                    </h4>
+                                    <p class="column-metadata">
+                                        Indice:
+                                        <strong th:text="${column.index}">0</strong>
+                                        |
+                                        Score:
+                                        <strong th:text="${#numbers.formatDecimal(column.score, 1, 4)}">
+                                            0.0000
+                                        </strong>
+                                    </p>
+                                </div>
 
                                 <div class="values-table-container"
-     th:if="${column.values != null and !column.values.isEmpty()}">
+                                    th:if="${column.values != null and !column.values.isEmpty()}">
 
-    <table class="values-table">
-        <thead>
-            <tr>
-                <th th:text="${column.name}">Nome colonna</th>
-            </tr>
-        </thead>
+                                    <table class="values-table">
+                                        <thead>
+                                            <tr>
+                                                <th th:text="${column.name}">Nome colonna</th>
+                                            </tr>
+                                        </thead>
 
-        <tbody>
-            <tr th:each="value : ${column.values}">
-                <td th:text="${value}"></td>
-            </tr>
-        </tbody>
-    </table>
-
-</div>
+                                        <tbody>
+                                            <tr th:each="value : ${column.values}">
+                                                <td th:text="${value}"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                                 <p th:if="${column.values == null or #lists.isEmpty(column.values)}"
-                                   class="no-values-message">
+                                    class="no-values-message">
                                     Nessun valore disponibile.
                                 </p>
-
                             </div>
-
                         </div>
-
-                        <!-- Nessuna colonna -->
-                        <p th:if="${table.columns == null or #lists.isEmpty(table.columns)}"
-                           class="no-columns-message">
+                        <p th:if="${table.columns == null or #lists.isEmpty(table.columns)}" class="no-columns-message">
                             Nessuna colonna disponibile.
                         </p>
 
                         <!-- Righe corrispondenti -->
                         <div th:if="${table.matchingRows != null and !#lists.isEmpty(table.matchingRows)}"
-                             class="matching-section">
-
+                            class="matching-section">
                             <h3>Righe corrispondenti</h3>
-
                             <table class="matching-table">
-
                                 <thead>
                                     <tr>
-                                        <th th:each="header : ${table.headers}"
-                                            th:text="${header}">
+                                        <th th:each="header : ${table.headers}" th:text="${header}">
                                         </th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
+                                    <tr th:each="row : ${table.matchingRows}" th:if="${row != null}">
 
-                                    <tr th:each="row : ${table.matchingRows}"
-                                        th:if="${row != null}">
-
-                                        <td th:each="cell : ${row}"
-                                            th:text="${cell}">
+                                        <td th:each="cell : ${row}" th:text="${cell}">
                                         </td>
-
                                     </tr>
-
                                 </tbody>
-
                             </table>
-
                         </div>
-
                     </div>
-
                 </th:block>
-
             </div>
-
         </div>
-
     </div>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
 
-    const resultsContainer = document.querySelector(".results-container");
+            const resultsContainer = document.querySelector(".results-container");
 
-    if (!resultsContainer) {
-        return;
-    }
+            if (!resultsContainer) {
+                return;
+            }
 
-    const query = resultsContainer.getAttribute("data-query");
+            const query = resultsContainer.getAttribute("data-query");
 
-    if (!query || !query.trim()) {
-        return;
-    }
+            if (!query || !query.trim()) {
+                return;
+            }
 
-    // Estrae le frasi tra virgolette e i termini non racchiusi tra virgolette
-    const terminiCercati = [];
-    const regexQuery = /"([^"]+)"|(\S+)/g;
-    let match;
+            // Estrae le frasi tra virgolette e i termini non racchiusi tra virgolette
+            const terminiCercati = [];
+            const regexQuery = /"([^"]+)"|(\S+)/g;
+            let match;
 
-    while ((match = regexQuery.exec(query)) !== null) {
-        const termine = (match[1] || match[2]).trim();
+            while ((match = regexQuery.exec(query)) !== null) {
+                const termine = (match[1] || match[2]).trim();
 
-        if (termine) {
-            terminiCercati.push(termine.toLocaleLowerCase());
-        }
-    }
+                if (termine) {
+                    terminiCercati.push(termine.toLocaleLowerCase());
+                }
+            }
 
-    // Seleziona tutte le celle dei risultati
-    const celle = document.querySelectorAll(
-        ".values-table tbody td"
-    );
+            // Seleziona tutte le celle dei risultati
+            const celle = document.querySelectorAll(
+                ".values-table tbody td"
+            );
 
-    celle.forEach(function (cella) {
+            celle.forEach(function (cella) {
 
-        const contenuto = cella.textContent
-            .trim()
-            .toLocaleLowerCase();
+                const contenuto = cella.textContent
+                    .trim()
+                    .toLocaleLowerCase();
 
-        // Colora tutta la cella se contiene almeno un termine cercato
-        const corrisponde = terminiCercati.some(function (termine) {
-            return contenuto.includes(termine);
+                // Colora tutta la cella se contiene almeno un termine cercato
+                const corrisponde = terminiCercati.some(function (termine) {
+                    return contenuto.includes(termine);
+                });
+
+                if (corrisponde) {
+                    cella.classList.add("search-highlight-cell");
+                }
+
+            });
+
         });
-
-        if (corrisponde) {
-            cella.classList.add("search-highlight-cell");
-        }
-
-    });
-
-});
-</script>
+    </script>
 
 </body>
+
 </html>

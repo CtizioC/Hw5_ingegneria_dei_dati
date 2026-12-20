@@ -48,47 +48,49 @@ public class SearchController {
 	 * risultati più pertinenti
 	 */
 	@GetMapping("/search")
-public String search(
-        @RequestParam(value = "query", required = false, defaultValue = "") String query,
-        Model model) {
+	public String search(
+			@RequestParam(value = "query", required = false, defaultValue = "") String query,
+			Model model) {
 
-    String input = query.trim();
+		String input = query.trim();
 
-    try {
-        List<ScoreTable> results = searchService.search(input);
+		try {
+			List<ScoreTable> results = searchService.search(input);
 
-        // Carica intestazioni e righe delle tabelle
-        results = searchService.loadDetails(results, input);
+			// Carica intestazioni e righe delle tabelle
+			results = searchService.loadDetails(results, input);
 
-        model.addAttribute("joinableTables", results);
+			model.addAttribute("joinableTables", results);
 
-        System.out.println("Tabelle trovate: " + results.size());
+			System.out.println("Tabelle trovate: " + results.size());
 
-        for (ScoreTable table : results) {
-            System.out.println("Tabella: " + table.getIdTable());
-            System.out.println("Header: " + table.getHeaders());
-            System.out.println("Righe: " + table.getMatchingRows().size());
-        }
+			for (ScoreTable table : results) {
+				System.out.println("Tabella: " + table.getIdTable());
+				System.out.println("Header: " + table.getHeaders());
+				System.out.println("Righe: " + table.getMatchingRows().size());
+			}
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        model.addAttribute("joinableTables", List.of());
-        model.addAttribute("error", "Errore durante la ricerca.");
-    }
+		} catch (Exception e) {
+			e.printStackTrace();
+			model.addAttribute("joinableTables", List.of());
+			model.addAttribute("error", "Errore durante la ricerca.");
+		}
 
-    model.addAttribute("query", input);
+		model.addAttribute("query", input);
 
-    return "results";
-}
+		return "results";
+	}
 
-	@GetMapping("/join")
+	// TODO Il join può venire effettuato solo in seguito ad una ricerca, quindi ha
+	// più senso il percorso "/search/join"
+	@GetMapping("/search/join")
 	public String join(
 			@RequestParam("query") String query,
 			@RequestParam(value = "maxCandidates", defaultValue = "5") int maxCandidates,
 			@RequestParam(value = "leftJoin", defaultValue = "true") boolean leftJoin,
 			Model model) {
 		try {
-			Path output = generateJoin(query, maxCandidates, leftJoin);
+			Path output = searchService.createJoin(query, maxCandidates, leftJoin, joinOutputPath);
 			if (output != null && Files.exists(output)) {
 				List<List<String>> csv = readCsv(output);
 				if (!csv.isEmpty()) {
@@ -114,7 +116,7 @@ public String search(
 			@RequestParam(value = "maxCandidates", defaultValue = "5") int maxCandidates,
 			@RequestParam(value = "leftJoin", defaultValue = "true") boolean leftJoin) {
 		try {
-			Path output = generateJoin(query, maxCandidates, leftJoin);
+			Path output = searchService.createJoin(query, maxCandidates, leftJoin, joinOutputPath);
 			if (output == null || !Files.exists(output)) {
 				return ResponseEntity.noContent().build();
 			}
@@ -131,10 +133,8 @@ public String search(
 		}
 	}
 
-	private Path generateJoin(String query, int maxCandidates, boolean leftJoin) throws Exception {
-		return searchService.createJoin(query, maxCandidates, leftJoin, joinOutputPath);
-	}
-
+	// TODO C'è un motivo per cui questi metodi devono essere private oppure possono
+	// venire passati al SearchService?
 	private static List<List<String>> readCsv(Path file) throws IOException {
 		List<List<String>> table = new ArrayList<>();
 		for (String line : Files.readAllLines(file)) {

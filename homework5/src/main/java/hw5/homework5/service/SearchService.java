@@ -23,8 +23,6 @@ public class SearchService {
 	public SearchService(QueryInterrogator interrogator, DatabaseManager databaseManager) throws Exception {
 		this.interrogator = interrogator;
 		this.databaseManager = databaseManager;
-		// this.indexer = new Indexer("demo/indexes");
-		// indexer.indexNDJSON("demo/itwikinews_namespace_0_0.ndjson");
 	}
 
 	/*
@@ -32,71 +30,45 @@ public class SearchService {
 	 * return indexer.findById("demo/itwikinews_namespace_0_0.ndjson" + id);
 	 * }
 	 */
-/* 
+
+	public List<ScoreTable> loadDetails(
+			List<ScoreTable> results,
+			String query) throws Exception {
+
+		List<String> values = interrogator.parseQueryValues(query);
+		Map<String, String> normalized = interrogator.normalizza(values);
+		List<String> queryValues = normalized.entrySet()
+				.stream()
+				.filter(e -> !e.getKey().startsWith("-"))
+				.map(Map.Entry::getValue)
+				.toList();
+
+		return results;
+	}
+
 	public List<ScoreTable> search(String query) throws Exception {
-		
+
 		if (query == null || query.isBlank()) {
 			return List.of();
 		}
 
 		Map<String, List<ScoreTable>> groupedResults = interrogator.interrogate(query.trim());
+
 		Map<String, ScoreTable> byTable = new LinkedHashMap<>();
+
 		for (List<ScoreTable> tables : groupedResults.values()) {
-			if (tables != null) {
-				for (ScoreTable table : tables) {
-					byTable.computeIfAbsent(table.getIdTable(), ScoreTable::new).merge(table);
-				}
+			if (tables == null)
+				continue;
+
+			for (ScoreTable table : tables) {
+				byTable.computeIfAbsent(
+						table.getIdTable(),
+						ScoreTable::new).merge(table);
 			}
 		}
+
 		return new ArrayList<>(byTable.values());
 	}
-*/
-public List<ScoreTable> loadDetails(
-        List<ScoreTable> results,
-        String query
-) throws Exception {
-
-    List<String> values = interrogator.parseQueryValues(query);
-
-    Map<String, String> normalized = interrogator.normalizza(values);
-
-    List<String> queryValues = normalized.entrySet()
-            .stream()
-            .filter(e -> !e.getKey().startsWith("-"))
-            .map(Map.Entry::getValue)
-            .toList();
-
-
-    return results;
-}
-
-public List<ScoreTable> search(String query) throws Exception {
-
-    if (query == null || query.isBlank()) {
-        return List.of();
-    }
-
-    Map<String, List<ScoreTable>> groupedResults =
-            interrogator.interrogate(query.trim());
-
-    Map<String, ScoreTable> byTable = new LinkedHashMap<>();
-
-    for (List<ScoreTable> tables : groupedResults.values()) {
-        if (tables == null) continue;
-
-        for (ScoreTable table : tables) {
-            byTable.computeIfAbsent(
-                    table.getIdTable(),
-                    ScoreTable::new
-            ).merge(table);
-        }
-    }
-
-    return new ArrayList<>(byTable.values());
-}
-
-
-
 
 	public Path createJoin(String query, int maxCandidates, boolean leftJoin, Path outputFile)
 			throws Exception {
