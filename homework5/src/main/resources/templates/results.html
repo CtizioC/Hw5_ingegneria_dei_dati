@@ -34,7 +34,7 @@
 
                         <!-- Nome tabella -->
                         <h3 class="table-title" th:text="${table.tableName != null and !#strings.isEmpty(table.tableName)
-                                      ? 'Tabella ' + table.tableName
+                                      ? table.tableName
                                       : 'Tabella senza nome'}">
                         </h3>
 
@@ -42,23 +42,21 @@
                         <p class="table-info">
                             Link sorgente
 
-                            <a th:if="${table.idTable != null
-                                                              and #strings.startsWith(table.idTable, 'http')}"
+                            <a th:if="${table.idTable != null and #strings.startsWith(table.idTable, 'http')}"
                                 th:href="${table.idTable}" th:text="${table.idTable}" target="_blank"
                                 rel="noopener noreferrer">
                                 Apri sorgente
                             </a>
 
-                            <span th:unless="${table.idTable != null
-                                                                     and #strings.startsWith(table.idTable, 'http')}">
+                            <span th:unless="${table.idTable != null and #strings.startsWith(table.idTable, 'http')}">
                                 Link non disponibile
                             </span>
                         </p>
 
                         <!-- Link alla pagina Wikipedia -->
-                        <p class="table-info" th:if="${table.idTable != null
-           and #strings.contains(table.idTable, '/resource/')}" th:with="titoloWikipedia=${#strings.substringBefore(
-       #strings.substringAfter(table.idTable, '/resource/'), '?')}">
+                        <p class="table-info"
+                            th:if="${table.idTable != null and #strings.contains(table.idTable, '/resource/')}"
+                            th:with="titoloWikipedia=${#strings.substringBefore(#strings.substringAfter(table.idTable, '/resource/'), '?')}">
                             Pagina Wikipedia
 
                             <a th:href="|https://en.wikipedia.org/wiki/${titoloWikipedia}|" target="_blank"

@@ -1117,7 +1117,6 @@ summary {
 	background-color: #e8f1f3;
 }
 
-
 .search-highlight-cell {
 	background-color: #fff176 !important;
 	color: #333 !important;
@@ -1126,4 +1125,34 @@ summary {
 
 .values-table tbody tr:hover td.search-highlight-cell {
 	background-color: #e6d84f !important;
+}
+
+.values-collapsible {
+	width: 100%;
+	margin-top: 0.8rem;
+}
+
+.values-summary {
+	display: inline-block;
+	cursor: pointer;
+	padding: 0.65rem 1rem;
+	background-color: #e8f1f3;
+	border: 1px solid #d5e3e5;
+	border-radius: 7px;
+	color: #075b65;
+	font-weight: bold;
+	transition: background-color 0.2s ease;
+}
+
+.values-summary:hover {
+	background-color: #d5e8eb;
+}
+
+.values-collapsible[open] .values-summary {
+	margin-bottom: 0.8rem;
+}
+
+.values-table-container {
+	width: 100%;
+	overflow-x: auto;
 }
