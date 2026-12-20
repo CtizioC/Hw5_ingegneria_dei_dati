@@ -51,7 +51,7 @@
                         <!-- Nome tabella -->
                         <h3 class="table-title"
                             th:text="${table.tableName != null and !#strings.isEmpty(table.tableName)
-                                      ? 'Tabella ' + table.tableName
+                                      ? table.tableName
                                       : 'Tabella senza nome'}">
                         </h3>
 
@@ -123,27 +123,32 @@
                                     </strong>
                                 </p>
 
-                                <!-- Valori -->
-                                <p class="section-label">
-                                    Valori trovati
-                                </p>
+                            
 
                                 <div class="values-table-container"
      th:if="${column.values != null and !column.values.isEmpty()}">
 
-    <table class="values-table">
-        <thead>
-            <tr>
-                <th th:text="${column.name}">Nome colonna</th>
-            </tr>
-        </thead>
+    <details class="values-collapsible">
 
-        <tbody>
-            <tr th:each="value : ${column.values}">
-                <td th:text="${value}"></td>
-            </tr>
-        </tbody>
-    </table>
+        <summary class="values-summary">
+           Apri/chiudi colonna
+        </summary>
+
+        <table class="values-table">
+            <thead>
+                <tr>
+                    <th th:text="${column.name}">Nome colonna</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="value : ${column.values}">
+                    <td th:text="${value}"></td>
+                </tr>
+            </tbody>
+        </table>
+
+    </details>
 
 </div>
                                 <p th:if="${column.values == null or #lists.isEmpty(column.values)}"
